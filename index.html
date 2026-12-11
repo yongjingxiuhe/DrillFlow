@@ -1340,6 +1340,185 @@
   .word-ok { color: var(--success); font-weight: 700; }
   .word-miss { color: var(--danger); text-decoration: underline wavy var(--danger); font-weight: 700; }
 
+  /* ===== Phase 5 Enhancements: Part 1, Graphic Table, 3-Step Instant Flow ===== */
+  .p1-scene-card {
+    background: var(--accent-soft);
+    border: 1.5px solid var(--accent);
+    border-radius: 10px;
+    padding: 11px 13px;
+    margin-bottom: 12px;
+  }
+  .p1-scene-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .p1-scene-body {
+    margin-top: 7px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .graphic-table-box {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 11px;
+  }
+  .graphic-table-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .graphic-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .graphic-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    min-width: 260px;
+  }
+  .graphic-table th, .graphic-table td {
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.45;
+  }
+  .graphic-table th {
+    background: var(--surface-2);
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .graphic-table tr:nth-child(even) td {
+    background: rgba(148, 163, 184, 0.06);
+  }
+
+  /* 3-Step Instant Composition Progress Indicator */
+  .inst-step-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 12px;
+    padding: 7px 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .inst-step-item {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+    padding: 5px 6px;
+    border-radius: 7px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: all 0.15s;
+  }
+  .inst-step-item.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .inst-step-item.done {
+    background: var(--success-soft);
+    color: var(--success);
+    border-color: var(--success);
+  }
+  .inst-step-arrow {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .inst-grammar-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .inst-step-panel {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px;
+    margin-top: 8px;
+  }
+  .inst-dict-sentence {
+    font-size: 0.96rem;
+    line-height: 2.0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    word-break: break-word;
+  }
+  .inst-dict-diff {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.86rem;
+    line-height: 1.7;
+  }
+  .inst-word-wrong {
+    color: var(--danger);
+    font-weight: 800;
+    text-decoration: line-through;
+    margin-right: 3px;
+  }
+  .inst-word-correct {
+    color: var(--success);
+    font-weight: 800;
+  }
+  .inst-speak-target {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 11px 13px;
+    margin: 10px 0;
+  }
+  .inst-speak-target.looping {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
+  }
+
+  @media (max-width: 480px) {
+    .inst-step-bar { padding: 5px 5px; gap: 3px; }
+    .inst-step-item { font-size: 0.68rem; padding: 4px 4px; }
+    .inst-step-arrow { font-size: 0.65rem; }
+    .dict-blank-input { width: 92px; font-size: 0.84rem; }
+    select, .btn-primary, .btn-accent, .btn-outline { max-width: 100%; }
+  }
+
   @media (max-width: 820px) {
 
     .drill-split.two-col { grid-template-columns: 1fr; }
@@ -1398,7 +1577,7 @@
     <div id="setupPanel">
       <div class="card">
         <div class="card-title">
-          <span>🎯 TOEIC L&amp;R 実践トレーニング（Part 2〜7対応）</span>
+          <span>🎯 TOEIC L&amp;R 実践トレーニング（Part 1〜7対応）</span>
           <button class="btn-outline" id="btnAiRecommend" style="border-color:var(--accent); color:var(--accent); padding:5px 11px; font-size:0.78rem;">
             🤖 AIおすすめ演習（弱点優先）
           </button>
@@ -1408,6 +1587,7 @@
           <div class="setup-box" style="grid-column: 1 / -1;">
             <span class="setup-label">1. 演習パートを選択（Listening / Reading）</span>
             <div class="pill-group" id="partPills">
+              <button class="pill-btn listening" data-part="part1">🎧 Part 1 情景描写</button>
               <button class="pill-btn listening" data-part="part2">🎧 Part 2 応答問題</button>
               <button class="pill-btn listening" data-part="part3">🎧 Part 3 会話問題</button>
               <button class="pill-btn listening" data-part="part4">🎧 Part 4 説明文問題</button>
@@ -1420,6 +1600,7 @@
           <div class="setup-box">
             <span class="setup-label">2. 目標スコア帯（難易度）</span>
             <div class="pill-group" id="levelPills">
+              <button class="pill-btn accent" data-level="500">500点</button>
               <button class="pill-btn accent" data-level="600">600点</button>
               <button class="pill-btn accent active" data-level="700">700点</button>
               <button class="pill-btn accent" data-level="800">800点</button>
@@ -1447,9 +1628,9 @@
             </div>
           </div>
 
-          <!-- Part 2 オプション -->
+          <!-- Part 1 / 2 オプション -->
           <div class="setup-box" id="part2OptionsBox" style="display:none;">
-            <span class="setup-label">3. Part 2 問題数 ＆ 音声設定</span>
+            <span class="setup-label" id="part12OptionsLabel">3. Part 2 問題数 ＆ 音声設定</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <select id="p2Count" style="width:85px;">
                 <option value="5" selected>5問</option>
@@ -1480,6 +1661,9 @@
                 <option value="en-GB">UK英語</option>
               </select>
             </div>
+            <label style="display:inline-flex; align-items:center; gap:6px; margin-top:8px; font-size:0.79rem; font-weight:700; cursor:pointer; color:var(--text);">
+              <input type="checkbox" id="chkP34Graphic"> 📊 図表付き（スケジュール/料金表/案内表）
+            </label>
           </div>
 
           <!-- Part 6 / 7 オプション -->
@@ -1494,9 +1678,10 @@
                 <option value="ad">広告・イベント案内・求人</option>
                 <option value="chat">チャット・テキストメッセージ（Part 7向け）</option>
               </select>
-              <select id="p7FormatSelect" style="width:145px; display:none;">
+              <select id="p7FormatSelect" style="width:165px; max-width:100%; display:none;">
                 <option value="single" selected>📄 シングル（4問）</option>
                 <option value="double">📑 ダブル2文書（5問）</option>
+                <option value="triple">📚 トリプル3文書（5問）</option>
               </select>
             </div>
           </div>
@@ -1586,9 +1771,10 @@
           <!-- Reading Passage UI -->
           <div id="readingPassageWrap" style="display:none;">
             <div class="passage-doc-tabs" id="passageDocTabs" style="display:none;">
-              <button class="pill-btn active" data-docview="both">📑 2文書同時</button>
-              <button class="pill-btn" data-docview="doc1">📄 文書1のみ</button>
-              <button class="pill-btn" data-docview="doc2">📄 文書2のみ</button>
+              <button class="pill-btn active" data-docview="both" id="btnDocTabAll">📑 すべて</button>
+              <button class="pill-btn" data-docview="doc1">📄 文書1</button>
+              <button class="pill-btn" data-docview="doc2">📄 文書2</button>
+              <button class="pill-btn" data-docview="doc3" id="btnDocTab3" style="display:none;">📄 文書3</button>
             </div>
             <div id="passageDoc1Section">
               <div class="passage-meta">
@@ -1615,6 +1801,17 @@
               <div class="passage-body" id="passageBody2"></div>
               <div id="passage2JpBox" style="display:none; margin-top:12px; padding:10px 12px; background:var(--surface-2); border-left:3px solid var(--accent); border-radius:7px; font-size:0.84rem; white-space:pre-wrap; color:var(--text-muted);"></div>
             </div>
+            <div id="passageDoc3Section" class="passage-doc2-wrap" style="display:none;">
+              <div class="passage-meta">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span class="passage-type-tag" id="passage3TypeTag">Document 3</span>
+                  <strong style="font-size:0.88rem;" id="passage3Title">Passage 3</strong>
+                </div>
+                <button class="mini-btn" id="btnSpeakPassage3">🔊 読上3</button>
+              </div>
+              <div class="passage-body" id="passageBody3"></div>
+              <div id="passage3JpBox" style="display:none; margin-top:12px; padding:10px 12px; background:var(--surface-2); border-left:3px solid var(--success); border-radius:7px; font-size:0.84rem; white-space:pre-wrap; color:var(--text-muted);"></div>
+            </div>
           </div>
 
           <!-- Listening Audio & Script UI (Part 3 / 4) -->
@@ -1640,6 +1837,7 @@
               <div class="audio-status-line" id="listenStatusLine">🎧 「音声を再生」または「先読み」を押して開始してください</div>
             </div>
 
+            <div id="listenGraphicWrap" class="graphic-table-box" style="display:none;"></div>
             <div id="listenScriptBox" class="script-box" style="display:none;"></div>
           </div>
         </div>
@@ -1656,7 +1854,16 @@
             </div>
           </div>
 
-          <!-- Part 2 専用オーディオプレイヤー -->
+          <!-- Part 1 専用 状況ヒントカード -->
+          <div id="part1SceneCard" class="p1-scene-card" style="display:none;">
+            <div class="p1-scene-head">
+              <span>🖼️ 場面の日本語状況ヒント（写真イメージ）</span>
+              <button class="mini-btn active" id="btnToggleP1Hint">🙈 ヒントを隠す</button>
+            </div>
+            <div class="p1-scene-body" id="part1SceneBody"></div>
+          </div>
+
+          <!-- Part 1 / 2 専用オーディオプレイヤー -->
           <div id="part2AudioWrap" class="audio-player-box" style="display:none;">
             <div class="audio-controls-row">
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1896,16 +2103,52 @@
     </div>
     </div><!-- /csub-roleplay -->
 
-    <!-- サブビュー2: ⚡ 瞬間英作文 -->
+    <!-- サブビュー2: ⚡ 瞬間英作文（難易度5段階・文法別・3ステップ実践フロー対応） -->
     <div id="csub-instant" class="subview">
       <div id="instSetupPanel" class="card">
         <div class="card-title">
-          <span>⚡ 瞬間英作文・フレーズ実践</span>
-          <span style="font-size:0.74rem; color:var(--text-muted); font-weight:600;">日本語を見て瞬時に英訳（音声入力対応）→AIが自然さを採点</span>
+          <span>⚡ 瞬間英作文・3ステップ実践トレーニング</span>
+          <span style="font-size:0.74rem; color:var(--text-muted); font-weight:600;">文法別＆複合ステップアップ対応・英作文→ディクテーション→スピーキング確認</span>
         </div>
         <div class="setup-grid">
           <div class="setup-box">
-            <span class="setup-label">1. シーン・テーマ</span>
+            <span class="setup-label">1. 難易度（5段階） ＆ 問題数</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <select id="instLevel" style="flex:1; min-width:0;">
+                <option value="lv1">Lv.1 超基礎（中1・5〜7語の超短文）</option>
+                <option value="lv2">Lv.2 基礎（中2〜3・基本文型）</option>
+                <option value="lv3" selected>Lv.3 標準（日常会話・8〜12語）</option>
+                <option value="lv4">Lv.4 応用（複文・ビジネス日常・12〜16語）</option>
+                <option value="lv5">Lv.5 実践（ネイティブ口語・複合構文）</option>
+              </select>
+              <select id="instCount" style="width:76px; flex-shrink:0;">
+                <option value="5" selected>5問</option>
+                <option value="8">8問</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="setup-box">
+            <span class="setup-label">2. 文法カテゴリ ＆ 複合ステップアップ</span>
+            <div class="pill-group" id="instGrammarModePills" style="margin-bottom:7px;">
+              <button type="button" class="pill-btn active" data-gmode="single">📘 単一文法</button>
+              <button type="button" class="pill-btn accent" data-gmode="combo">🚀 複合ステップアップ</button>
+            </div>
+            <select id="instGrammar" style="width:100%;">
+              <option value="be_verb">be動詞・一般動詞・疑問詞</option>
+              <option value="tense" selected>時制（現在・過去・未来・進行形）</option>
+              <option value="modal">助動詞（can / should / must / would等）</option>
+              <option value="inf_ger">不定詞・動名詞</option>
+              <option value="passive">受動態</option>
+              <option value="perfect">現在完了</option>
+              <option value="comp">比較（比較級・最上級・as...as）</option>
+              <option value="rel">関係代名詞・関係副詞</option>
+              <option value="conj_cond">接続詞・仮定法・分詞構文</option>
+            </select>
+          </div>
+
+          <div class="setup-box">
+            <span class="setup-label">3. シーン・テーマ</span>
             <select id="instTheme" style="width:100%;">
               <option value="daily">日常会話・雑談（頻出フレーズ）</option>
               <option value="travel">旅行・ホテル・レストラン</option>
@@ -1914,55 +2157,124 @@
               <option value="trouble">トラブル対応・依頼・お断り</option>
             </select>
           </div>
-          <div class="setup-box">
-            <span class="setup-label">2. レベル ＆ 問題数</span>
-            <div style="display:flex; gap:6px;">
-              <select id="instLevel" style="flex:1;">
-                <option value="basic">中学英語ベース（基礎）</option>
-                <option value="intermediate" selected>自然な日常英会話（中級）</option>
-                <option value="advanced">こなれたネイティブ口語（上級）</option>
-              </select>
-              <select id="instCount" style="width:80px;">
-                <option value="5" selected>5問</option>
-                <option value="8">8問</option>
-              </select>
-            </div>
-          </div>
         </div>
-        <div style="display:flex; justify-content:flex-end;">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:8px; border-top:1px solid var(--border);">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:700; cursor:pointer; color:var(--text);">
+            <input type="checkbox" id="chkInstThreeStep" checked>
+            🔄 3ステップ実践フロー（①英作文 → ②ディクテーション → ③スピーキング確認）
+          </label>
           <button class="btn-accent" id="btnStartInstant">⚡ 瞬間英作文をスタート</button>
         </div>
       </div>
 
       <div id="instStage" class="card" style="display:none;">
         <div class="card-title">
-          <div style="display:flex; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <button class="mini-btn" id="btnExitInstant">← 戻る</button>
             <span id="instProgressText">瞬間英作文 1 / 5</span>
           </div>
-          <span class="tag-lvl" id="instScoreBadge">合格: 0問</span>
-        </div>
-
-        <div class="instant-prompt-box">
-          <div style="font-size:0.74rem; color:var(--primary); font-weight:800; margin-bottom:4px;" id="instSceneTag">日常会話</div>
-          <div class="instant-jp" id="instJpPrompt"></div>
-          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:5px;" id="instHintText"></div>
-        </div>
-
-        <div style="display:flex; gap:6px; align-items:flex-start; margin-bottom:10px;">
-          <button class="mini-btn" id="btnInstMic" style="height:42px; padding:0 12px; font-size:0.9rem;" title="英語で音声入力">🎤</button>
-          <textarea id="instUserInput" rows="2" style="flex:1; resize:vertical;" placeholder="英語で話す（🎤）または入力してください..."></textarea>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button class="btn-primary" id="btnGradeInstant">✨ AI採点する</button>
-          <div style="display:flex; gap:6px;">
-            <button class="btn-outline" id="btnInstShowModel">📘 模範解答を見る</button>
-            <button class="btn-primary" id="btnInstNext" style="display:none;">次の問題へ →</button>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="tag-lvl" id="instModeBadge">3ステップ</span>
+            <span class="tag-lvl" id="instScoreBadge">合格: 0問</span>
           </div>
         </div>
 
-        <div id="instFeedbackArea"></div>
+        <!-- 3ステップ進捗インジケーター -->
+        <div class="inst-step-bar" id="instStepIndicator">
+          <div class="inst-step-item active" data-step="1">① 瞬間英作文</div>
+          <span class="inst-step-arrow">→</span>
+          <div class="inst-step-item" data-step="2">② ディクテーション</div>
+          <span class="inst-step-arrow">→</span>
+          <div class="inst-step-item" data-step="3">③ スピーキング確認</div>
+        </div>
+
+        <!-- お題ボックス（Step 1〜3 共通表示） -->
+        <div class="instant-prompt-box">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+            <span style="font-size:0.74rem; color:var(--primary); font-weight:800;" id="instSceneTag">日常会話</span>
+            <span style="font-size:0.72rem; color:var(--text-muted); font-weight:700;" id="instLevelTag">Lv.3 標準</span>
+          </div>
+          <div class="instant-jp" id="instJpPrompt"></div>
+          <div class="inst-grammar-tags" id="instGrammarTags"></div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:5px;" id="instHintText"></div>
+        </div>
+
+        <!-- Step 1: 瞬間英作文 -->
+        <div id="instStep1Pane">
+          <div style="display:flex; gap:6px; align-items:flex-start; margin-bottom:10px;">
+            <button class="mini-btn" id="btnInstMic" style="height:42px; padding:0 12px; font-size:0.9rem; flex-shrink:0;" title="英語で音声入力">🎤</button>
+            <textarea id="instUserInput" rows="2" style="flex:1; min-width:0; resize:vertical;" placeholder="英語で話す（🎤）または入力してください..."></textarea>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button class="btn-primary" id="btnGradeInstant">✨ AI採点する</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn-outline" id="btnInstShowModel">📘 模範解答を見る</button>
+              <button class="btn-accent" id="btnInstToStep2" style="display:none;">Step 2: ディクテーションへ進む →</button>
+              <button class="btn-primary" id="btnInstNext" style="display:none;">次の問題へ →</button>
+            </div>
+          </div>
+
+          <div id="instFeedbackArea"></div>
+        </div>
+
+        <!-- Step 2: ディクテーション（0トークン・ローカル処理） -->
+        <div id="instStep2Pane" class="inst-step-panel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <strong style="font-size:0.88rem; color:var(--primary);">🎧 Step 2: ディクテーション（0トークン）</strong>
+            <div class="pill-group" id="instDictModePills">
+              <button type="button" class="pill-btn active" data-idict="blank">✍️ 穴埋め（重要語）</button>
+              <button type="button" class="pill-btn" data-idict="full">📝 全文</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+            <button type="button" class="btn-primary" id="btnInstDictPlay" style="padding:6px 12px; font-size:0.8rem;">🔊 音声を再生</button>
+            <button type="button" class="btn-outline" id="btnInstDictSlow" style="padding:6px 10px; font-size:0.78rem;">🐢 ゆっくり</button>
+            <button type="button" class="btn-outline" id="btnInstDictStop" style="padding:6px 10px; font-size:0.78rem;">⏹ 停止</button>
+          </div>
+
+          <div id="instDictWorkArea"></div>
+          <div id="instDictResultArea"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button type="button" class="btn-primary" id="btnInstDictCheck">✅ 判定する</button>
+            <button type="button" class="btn-accent" id="btnInstToStep3" style="display:none;">Step 3: スピーキング確認へ進む →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: スピーキング確認（0トークン・ローカル処理） -->
+        <div id="instStep3Pane" class="inst-step-panel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <strong style="font-size:0.88rem; color:var(--accent);">🗣️ Step 3: スピーキング確認（0トークン）</strong>
+            <span style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">お手本を聞いて声に出して発話チェック</span>
+          </div>
+
+          <div class="inst-speak-target" id="instSpeakTargetBox">
+            <div style="font-size:1.0rem; font-weight:800; color:var(--text); line-height:1.6;" id="instSpeakTargetEn"></div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;" id="instSpeakTargetJp"></div>
+          </div>
+
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+            <button type="button" class="btn-outline" id="btnInstSpeakPlay">🔊 お手本再生</button>
+            <button type="button" class="btn-outline" id="btnInstSpeakLoop">🔁 リピート再生</button>
+            <button type="button" class="btn-outline" id="btnInstSpeakStop">⏹ 停止</button>
+            <button type="button" class="btn-primary" id="btnInstSpeakRec">🎤 発話を録音チェック</button>
+          </div>
+
+          <div id="instSpeakResultArea"></div>
+
+          <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:12px;">
+            <button type="button" class="btn-accent" id="btnInstStep3Next">次の問題へ →</button>
+          </div>
+        </div>
+
+        <!-- 完了時アクション -->
+        <div id="instFinishActions" style="display:none; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button type="button" class="btn-outline" id="btnInstBackSetup">条件を変えて続ける</button>
+          <button type="button" class="btn-accent" id="btnInstRestart">⚡ 同じ条件でもう1セット</button>
+        </div>
       </div>
     </div>
 
@@ -2055,6 +2367,7 @@
           <button class="pill-btn" data-bfilter="srs_due">⏰ 今日のSRS復習</button>
           <button class="pill-btn" data-bfilter="wrong">❌ 間違いのみ</button>
           <button class="pill-btn" data-bfilter="bookmarked">🔖 保存</button>
+          <button class="pill-btn" data-bfilter="part1">P1</button>
           <button class="pill-btn" data-bfilter="part2">P2</button>
           <button class="pill-btn" data-bfilter="part3">P3</button>
           <button class="pill-btn" data-bfilter="part4">P4</button>
@@ -2111,7 +2424,7 @@
 
     <div class="card">
       <div class="card-title">
-        <span>📊 パート別パフォーマンス（Part 2〜7）</span>
+        <span>📊 パート別パフォーマンス（Part 1〜7）</span>
       </div>
       <div class="cat-bar-list" id="dashPartBars"></div>
     </div>
@@ -2185,6 +2498,7 @@
     <div class="form-group">
       <label for="targetScoreSelect">目標 TOEIC スコア</label>
       <select id="targetScoreSelect">
+        <option value="500">500点</option>
         <option value="600">600点</option>
         <option value="700" selected>700点</option>
         <option value="800">800点</option>
@@ -2327,10 +2641,11 @@
     ROLLBACK: 'df_rollback_backup'
   };
 
-  const LISTENING_PARTS = ['part2', 'part3', 'part4'];
+  const LISTENING_PARTS = ['part1', 'part2', 'part3', 'part4'];
   const READING_PARTS = ['part5', 'part6', 'part7'];
 
   const PART_LABELS = {
+    part1: 'Part 1 情景描写',
     part2: 'Part 2 応答問題',
     part3: 'Part 3 会話問題',
     part4: 'Part 4 説明文問題',
@@ -2340,6 +2655,8 @@
   };
 
   const CAT_LABELS = {
+    p1_action: 'P1: 動作描写（進行形）',
+    p1_state: 'P1: 状態描写（受動・状態）',
     p2_wh: 'P2: WH疑問文',
     p2_yesno: 'P2: Yes/No・付加疑問',
     p2_indirect: 'P2: 間接応答・平叙文',
@@ -2587,7 +2904,11 @@
     convHistory: loadJson(DF_KEYS.CONV_HIST, []),
     prefs: { targetScore: 700, lingoFlowUrl: '../LingoFlow/', ...loadJson(DF_KEYS.PREFS, {}) },
     syncMeta: { lastExportedAt: null, lastImportedAt: null, lastUpdatedAt: null, ...loadJson(DF_KEYS.SYNC_META, {}) },
-    instant: { items: [], index: 0, passed: 0, rec: null },
+    instant: {
+      items: [], index: 0, passed: 0, rec: null,
+      grammarMode: 'single', threeStep: true, step: 1,
+      currentTargetEn: '', dictMode: 'blank', dictBlanks: [], dictChecked: false
+    },
     dictation: { data: null, mode: 'dictation', showJp: false, checked: false },
     setup: { part: 'part5', level: 700, mode: 'instant' },
     bankFilter: 'all',
@@ -2658,11 +2979,18 @@
     }
   }
 
+  function stopInstantRec() {
+    if (state.instant && state.instant.rec) {
+      try { state.instant.rec.stop(); } catch {}
+      state.instant.rec = null;
+    }
+  }
+
   function stopAllAudio() {
     clearPreReadTimer();
     state.audioPlayId++;
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    document.querySelectorAll('.script-line.speaking, .script-line.looping, .dict-line-card.speaking, .dict-line-card.looping')
+    document.querySelectorAll('.script-line.speaking, .script-line.looping, .dict-line-card.speaking, .dict-line-card.looping, .inst-speak-target.looping')
       .forEach(el => el.classList.remove('speaking', 'looping'));
   }
 
@@ -2763,6 +3091,9 @@
   // ===== Navigation =====
   function switchView(name) {
     stopAllAudio();
+    stopInstantRec();
+    if (state.rp && state.rp.rec) { try { state.rp.rec.stop(); } catch {} }
+    if (state.dictRec) { try { state.dictRec.stop(); } catch {} }
     document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.view === name));
     document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === `view-${name}`));
     if (name === 'bank') renderBankList();
@@ -2777,7 +3108,12 @@
     state.setup.part = part;
     document.querySelectorAll('#partPills .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.part === part));
     $('part5OptionsBox').style.display = part === 'part5' ? 'block' : 'none';
-    $('part2OptionsBox').style.display = part === 'part2' ? 'block' : 'none';
+    $('part2OptionsBox').style.display = (part === 'part1' || part === 'part2') ? 'block' : 'none';
+    if ($('part12OptionsLabel')) {
+      $('part12OptionsLabel').textContent = part === 'part1'
+        ? '3. Part 1 問題数 ＆ 音声設定'
+        : '3. Part 2 問題数 ＆ 音声設定';
+    }
     $('part34OptionsBox').style.display = (part === 'part3' || part === 'part4') ? 'block' : 'none';
     $('passageOptionsBox').style.display = (part === 'part6' || part === 'part7') ? 'block' : 'none';
     if ($('p7FormatSelect')) $('p7FormatSelect').style.display = part === 'part7' ? 'block' : 'none';
@@ -2805,14 +3141,24 @@
     return out;
   }
 
+  function getLevelPromptHint(level) {
+    const lvl = Number(level || 700);
+    if (lvl <= 500) {
+      return '難易度調整（500点帯）: 中学〜高校初級レベルの基礎語彙・短めでシンプルな文構造・迷いにくい明確な根拠になるよう出題してください。難解なビジネス専門用語や複雑な倒置・仮定法は避けてください。';
+    }
+    return '';
+  }
+
   function estimateSectionScore(partsList) {
     const list = state.attempts.filter(a => partsList.includes(a.part)).slice(0, 60);
     if (list.length === 0) return null;
     let sum = 0;
     list.forEach(a => {
-      const lvlFactor = (Number(a.level || 700) - 500) / 400;
-      const basePts = 220 + lvlFactor * 260;
-      const score = a.correct ? Math.min(495, basePts + 35) : Math.max(80, basePts - 140);
+      const lvl = Math.max(500, Math.min(900, Number(a.level || 700)));
+      const targetSec = lvl / 2; // 500->250, 600->300, 700->350, 800->400, 900->450
+      const score = a.correct
+        ? Math.min(495, targetSec + 45)
+        : Math.max(50, targetSec - 135);
       const speedPenalty = (a.part === 'part5' && a.timeSec > 35) ? 15 : 0;
       sum += Math.max(50, score - speedPenalty);
     });
@@ -2843,7 +3189,7 @@
   }
 
   function getWeakestPartAndCat() {
-    const allParts = ['part2', 'part3', 'part4', 'part5', 'part6', 'part7'];
+    const allParts = ['part1', 'part2', 'part3', 'part4', 'part5', 'part6', 'part7'];
     const pStats = allParts.map(p => {
       const arr = state.attempts.filter(a => a.part === p);
       const acc = arr.length > 0 ? arr.filter(a => a.correct).length / arr.length : -1;
@@ -2946,12 +3292,47 @@
     try {
       let prompt = '';
       let accentPref = 'mix';
+      const levelHint = getLevelPromptHint(level);
+      const levelHintLine = levelHint ? `\n${levelHint}` : '';
 
-      if (part === 'part2') {
+      if (part === 'part1') {
         const count = Number($('p2Count').value || 5);
         accentPref = $('listenAccent').value;
         prompt = `あなたはTOEIC L&Rテストの出題専門講師です。
-目標スコア「${level}点」レベル向けに、TOEIC Part 2（応答問題・3択）を【${count}問】作成してください。
+目標スコア「${level}点」レベル向けに、TOEIC Part 1（写真・情景描写リスニング・4択）を【${count}問】作成してください。${levelHintLine}
+ルール:
+- 画像の代わりに場面を想像できる具体的な「日本語状況ヒント（sceneHint）」（例：「会議室で女性がホワイトボードを指している」「カフェのテーブルにカップが並んでいる」）を各問題に付けること。
+- 動作描写(p1_action: is putting on / is being repaired 等)と状態描写(p1_state: is wearing / is parked 等)をバランスよく混ぜること。
+- 選択肢は必ず4つ (A, B, C, D) の短い描写英文にし、Part 1特有の「動作（is putting on / is being repaired）」と「状態（is wearing / is parked）」の引っかけや、類似音トラップを含め、explanationにその引っかけポイントを明記すること。
+
+必ず以下のJSON形式のみで返答してください:
+{
+  "questions": [
+    {
+      "category": "p1_action" | "p1_state",
+      "sceneHint": "場面の日本語状況ヒント（1〜2文で具体的に）",
+      "stem": "Select the statement that best describes the scene.",
+      "options": ["描写文A", "描写文B", "描写文C", "描写文D"],
+      "answerIndex": 0から3の整数,
+      "jpTranslation": "正解の描写文の日本語訳",
+      "explanation": "正解の根拠と、Part 1特有の「動作（〜している途中）」と「状態（〜された状態）」の引っかけポイント解説（2〜3文）",
+      "distractors": [
+        "A: 日本語訳 ＋ 正解/不正解の理由",
+        "B: 日本語訳 ＋ 正解/不正解の理由",
+        "C: 日本語訳 ＋ 正解/不正解の理由",
+        "D: 日本語訳 ＋ 正解/不正解の理由"
+      ],
+      "vocab": [
+        { "word": "重要語句・表現", "meaning": "意味", "note": "動作/状態の注意点" }
+      ]
+    }
+  ]
+}`;
+      } else if (part === 'part2') {
+        const count = Number($('p2Count').value || 5);
+        accentPref = $('listenAccent').value;
+        prompt = `あなたはTOEIC L&Rテストの出題専門講師です。
+目標スコア「${level}点」レベル向けに、TOEIC Part 2（応答問題・3択）を【${count}問】作成してください。${levelHintLine}
 ルール:
 - WH疑問文(p2_wh)、Yes/No・付加疑問文(p2_yesno)、間接応答・平叙文(p2_indirect)をバランスよく混ぜること。
 - 選択肢は必ず3つ (A, B, C) にし、類似音トラップや連想語トラップなどTOEIC本番らしい誤答を含めること。
@@ -2980,6 +3361,13 @@
       } else if (part === 'part3' || part === 'part4') {
         const scene = $('p34Scene').value;
         accentPref = $('p34Accent').value;
+        const withGraphic = !!($('chkP34Graphic') && $('chkP34Graphic').checked);
+        const graphicRule = withGraphic
+          ? '\n- 【図表付き問題】listening内に必ず "graphicTable": { "title": "英語の表タイトル（スケジュール/料金表/案内表など）", "headers": ["列1", "列2", "列3"], "rows": [["値1", "値2", "値3"], ...] }（3〜4行程度）を生成し、設問3問のうち必ず1問は「Look at the graphic.」形式で、この表と音声スクリプトの両方を照合しないと解けない問題にすること。'
+          : '';
+        const graphicSchema = withGraphic
+          ? '\n    "graphicTable": { "title": "Schedule / Price List / Directory", "headers": ["Column 1", "Column 2", "Column 3"], "rows": [["Row1-1", "Row1-2", "Row1-3"], ["Row2-1", "Row2-2", "Row2-3"], ["Row3-1", "Row3-2", "Row3-3"]] },'
+          : '';
         const sceneMap = {
           random: 'オフィス・店舗・イベント・アナウンスのいずれか',
           office: 'オフィスでの業務相談・会議・スケジュール調整',
@@ -2989,17 +3377,17 @@
         };
         if (part === 'part3') {
           prompt = `あなたはTOEIC L&Rテストの出題専門講師です。
-目標スコア「${level}点」レベル向けに、TOEIC Part 3（会話問題）を1セット（2人の会話＋設問3問）作成してください。
+目標スコア「${level}点」レベル向けに、TOEIC Part 3（会話問題${withGraphic ? '・図表付き' : ''}）を1セット（2人の会話＋設問3問）作成してください。${levelHintLine}
 場面: ${sceneMap[scene]}
 ルール:
 - 会話(script)は Man / Woman の2名で合計6〜8ターン、合計110〜160語程度の自然なビジネス/日常会話にすること。
-- 設問3問は「主旨・関係(p34_main)」「詳細・理由(p34_detail)」「今後の行動・意図(p34_next)」のバランスで構成し、選択肢は4択にすること。
+- 設問3問は「主旨・関係(p34_main)」「詳細・理由(p34_detail)」「今後の行動・意図(p34_next)」のバランスで構成し、選択肢は4択にすること。${graphicRule}
 
 必ず以下のJSON形式のみで返答してください:
 {
   "listening": {
-    "type": "Conversation (Part 3)",
-    "title": "会話の短いテーマ",
+    "type": "Conversation (Part 3)${withGraphic ? ' + Graphic' : ''}",
+    "title": "会話の短いテーマ",${graphicSchema}
     "script": [
       { "speaker": "Man", "gender": "M", "text": "セリフ英文", "jp": "日本語訳" },
       { "speaker": "Woman", "gender": "F", "text": "セリフ英文", "jp": "日本語訳" }
@@ -3021,17 +3409,17 @@
 }`;
         } else {
           prompt = `あなたはTOEIC L&Rテストの出題専門講師です。
-目標スコア「${level}点」レベル向けに、TOEIC Part 4（説明文問題）を1セット（1人のトーク＋設問3問）作成してください。
+目標スコア「${level}点」レベル向けに、TOEIC Part 4（説明文問題${withGraphic ? '・図表付き' : ''}）を1セット（1人のトーク＋設問3問）作成してください。${levelHintLine}
 場面: ${sceneMap[scene]}
 ルール:
 - トーク(script)は1人の話者による留守電・社内アナウンス・講演紹介・ニュース放送等で、3〜5ブロック（合計100〜140語程度）に分けて出力すること。
-- 設問3問は「主旨・目的(p34_main)」「詳細(p34_detail)」「今後の行動・依頼(p34_next)」を含め、4択にすること。
+- 設問3問は「主旨・目的(p34_main)」「詳細(p34_detail)」「今後の行動・依頼(p34_next)」を含め、4択にすること。${graphicRule}
 
 必ず以下のJSON形式のみで返答してください:
 {
   "listening": {
-    "type": "Talk / Announcement (Part 4)",
-    "title": "トークの短いテーマ",
+    "type": "Talk / Announcement (Part 4)${withGraphic ? ' + Graphic' : ''}",
+    "title": "トークの短いテーマ",${graphicSchema}
     "script": [
       { "speaker": "Speaker", "gender": "M", "text": "1〜2文のブロック英文", "jp": "日本語訳" }
     ]
@@ -3060,7 +3448,7 @@
           : `すべての問題を「${CAT_LABELS[cat] || cat} (${cat})」に焦点を当てて作成してください。`;
 
         prompt = `あなたはTOEIC L&Rテストの出題専門講師です。
-目標スコア「${level}点」レベル向けに、TOEIC Part 5（短文穴埋め）問題を【${count}問】作成してください。
+目標スコア「${level}点」レベル向けに、TOEIC Part 5（短文穴埋め）問題を【${count}問】作成してください。${levelHintLine}
 ${catInst}
 
 必ず以下のJSON形式のみで返答してください:
@@ -3082,7 +3470,7 @@ ${catInst}
         const genre = $('passageGenre').value;
         const genreMap = { random: 'ビジネスメール・社内通知・記事のいずれか', email: 'ビジネスメール', notice: '社内通知', article: 'ビジネス記事', ad: '広告・案内', chat: '社内メモ' };
         prompt = `あなたはTOEIC L&Rテストの出題専門講師です。
-目標スコア「${level}点」レベル向けに、TOEIC Part 6（長文穴埋め）を1セット（本文1つ＋空欄4問）作成してください。
+目標スコア「${level}点」レベル向けに、TOEIC Part 6（長文穴埋め）を1セット（本文1つ＋空欄4問）作成してください。${levelHintLine}
 文書ジャンル: ${genreMap[genre]}
 ルール: 本文中に必ず (1), (2), (3), (4) を配置し、4問のうち必ず1問は文挿入問題(sentence_insert)にすること。
 
@@ -3113,9 +3501,49 @@ ${catInst}
         const genre = $('passageGenre').value;
         const p7Fmt = $('p7FormatSelect') ? $('p7FormatSelect').value : 'single';
         const genreMap = { random: 'ビジネスメール・通知・記事・広告・チャットのいずれか', email: 'ビジネスメール', notice: '社内通知', article: 'ニュース記事', ad: '広告・求人', chat: 'ビジネスチャット履歴' };
-        if (p7Fmt === 'double') {
+        if (p7Fmt === 'triple') {
           prompt = `あなたはTOEIC L&Rテストの出題専門講師です。
-目標スコア「${level}点」レベル向けに、TOEIC Part 7（ダブルパッセージ：関連する2つのビジネス文書＋設問5問）を1セット作成してください。
+目標スコア「${level}点」レベル向けに、TOEIC Part 7（トリプルパッセージ：関連する3つのビジネス文書＋設問5問）を1セット作成してください。${levelHintLine}
+文書1のジャンル目安: ${genreMap[genre]}（文書2・文書3はそれに対応する返信メール・予定表・領収書・レビュー・社内通知など相互に情報が連動する3文書にしてください）
+ルール: 設問5問のうち少なくとも2問は、2〜3つの文書を横断して照合しないと解けない複数文書照合問題(reading_cross)にすること。
+
+必ず以下のJSON形式のみで返答してください:
+{
+  "passage": {
+    "type": "Document 1 (Email / Notice / Ad)",
+    "title": "文書1の件名・タイトル",
+    "text": "110〜150語程度の自然な英語文書1",
+    "jpTranslation": "文書1の自然な日本語訳"
+  },
+  "passage2": {
+    "type": "Document 2 (Reply / Schedule / Form)",
+    "title": "文書2の件名・タイトル",
+    "text": "100〜140語程度の自然な英語文書2（文書1と日付・金額・人物・条件などが連動）",
+    "jpTranslation": "文書2の自然な日本語訳"
+  },
+  "passage3": {
+    "type": "Document 3 (Confirmation / Review / Notice)",
+    "title": "文書3の件名・タイトル",
+    "text": "100〜140語程度の自然な英語文書3（文書1・文書2の情報と連動）",
+    "jpTranslation": "文書3の自然な日本語訳"
+  },
+  "questions": [
+    {
+      "category": "reading_main" | "reading_detail" | "reading_infer" | "reading_cross" | "vocab",
+      "stem": "英語の設問文",
+      "options": ["選択肢A", "選択肢B", "選択肢C", "選択肢D"],
+      "answerIndex": 0から3の整数,
+      "jpTranslation": "設問文の日本語訳",
+      "evidenceQuote": "文書1〜3中の最も重要な根拠フレーズ（5〜14語、原文のまま抜粋）",
+      "explanation": "どの文書のどの記述（言い換え・照合）が根拠になるかの解説（2〜4文）",
+      "distractors": ["A: ...", "B: ...", "C: ...", "D: ..."],
+      "vocab": [{ "word": "重要語句", "meaning": "意味", "note": "補足" }]
+    }
+  ]
+}`;
+        } else if (p7Fmt === 'double') {
+          prompt = `あなたはTOEIC L&Rテストの出題専門講師です。
+目標スコア「${level}点」レベル向けに、TOEIC Part 7（ダブルパッセージ：関連する2つのビジネス文書＋設問5問）を1セット作成してください。${levelHintLine}
 文書1のジャンル目安: ${genreMap[genre]}（文書2はそれに対応する返信メール・予定表・請求書・案内文などにしてください）
 ルール: 設問5問のうち少なくとも2問は、2つの文書を照合しないと解けない複数文書照合問題(reading_cross)にすること。
 
@@ -3149,7 +3577,7 @@ ${catInst}
 }`;
         } else {
           prompt = `あなたはTOEIC L&Rテストの出題専門講師です。
-目標スコア「${level}点」レベル向けに、TOEIC Part 7（シングルパッセージ長文読解）を1セット（本文1つ＋設問4問）作成してください。
+目標スコア「${level}点」レベル向けに、TOEIC Part 7（シングルパッセージ長文読解）を1セット（本文1つ＋設問4問）作成してください。${levelHintLine}
 文書ジャンル: ${genreMap[genre]}
 
 必ず以下のJSON形式のみで返答してください:
@@ -3190,11 +3618,13 @@ ${catInst}
         createdAt: new Date().toISOString(),
         passage: json.passage || null,
         passage2: json.passage2 || null,
+        passage3: json.passage3 || null,
         listening: json.listening || null,
         questions: qs.map((q, idx) => ({
           id: `${setId}_q${idx + 1}`,
           blankNo: q.blankNo || (idx + 1),
-          category: q.category || (part === 'part7' ? 'reading_detail' : 'vocab'),
+          category: q.category || (part === 'part1' ? 'p1_action' : (part === 'part7' ? 'reading_detail' : 'vocab')),
+          sceneHint: q.sceneHint || '',
           stem: q.stem || '',
           options: Array.isArray(q.options) ? q.options.slice(0, part === 'part2' ? 3 : 4) : [],
           answerIndex: Number(q.answerIndex || 0),
@@ -3249,6 +3679,7 @@ ${catInst}
       qTimes: {},
       graded: false,
       showP2Text: false,
+      showP1Hint: true,
       showListenScript: false,
       totalStartTs: Date.now(),
       qStartTs: Date.now(),
@@ -3303,7 +3734,31 @@ ${catInst}
     state.session.qStartTs = Date.now();
   }
 
-  // ===== Listening Playback (Part 2 / Part 3 / Part 4) =====
+  // ===== Listening Playback (Part 1 / Part 2 / Part 3 / Part 4) =====
+  async function playPart1Audio() {
+    const s = state.session;
+    if (!s) return;
+    const { set, q } = s.items[s.index];
+    stopAllAudio();
+    const myId = state.audioPlayId;
+    const pref = set.accentPref || 'mix';
+    const locale = pref === 'mix' ? (s.index % 2 === 0 ? 'en-US' : 'en-GB') : pref;
+    const letters = ['A', 'B', 'C', 'D'];
+    for (let i = 0; i < (q.options || []).length; i++) {
+      if (myId !== state.audioPlayId) return;
+      $('p2StatusLine').textContent = `🔊 選択肢 (${letters[i]}) を読み上げ中...`;
+      await speakUtteranceAsync(`${letters[i]}.`, { locale, pitch: 1.0, speakerIndex: 0 });
+      if (myId !== state.audioPlayId) return;
+      await sleepMs(220);
+      await speakUtteranceAsync(q.options[i], { locale, pitch: 1.0, speakerIndex: 0 });
+      if (myId !== state.audioPlayId) return;
+      await sleepMs(600);
+    }
+    if (myId === state.audioPlayId) {
+      $('p2StatusLine').textContent = '✅ 再生完了 — 場面を最もよく表す描写 (A)〜(D) を選んでください';
+    }
+  }
+
   async function playPart2Audio() {
     const s = state.session;
     if (!s) return;
@@ -3369,7 +3824,17 @@ ${catInst}
     }
   }
 
-  $('btnPlayP2').addEventListener('click', playPart2Audio);
+  $('btnPlayP2').addEventListener('click', () => {
+    if (!state.session) return;
+    const part = state.session.items[state.session.index]?.set?.part;
+    if (part === 'part1') playPart1Audio();
+    else playPart2Audio();
+  });
+  $('btnToggleP1Hint').addEventListener('click', () => {
+    if (!state.session) return;
+    state.session.showP1Hint = !state.session.showP1Hint;
+    renderCurrentQuestion();
+  });
   $('btnStopP2').addEventListener('click', () => { stopAllAudio(); $('p2StatusLine').textContent = '⏹ 停止しました'; });
   function startPreReadingCountdown(seconds) {
     if (!state.session) return;
@@ -3470,6 +3935,30 @@ ${catInst}
       $('listenTypeTag').textContent = cur.set.listening.type || PART_LABELS[cur.set.part];
       $('listenTitle').textContent = cur.set.listening.title || 'Listening Audio';
 
+      const gWrap = $('listenGraphicWrap');
+      const gTable = cur.set.listening.graphicTable;
+      if (gWrap) {
+        if (gTable && Array.isArray(gTable.headers) && Array.isArray(gTable.rows) && gTable.rows.length > 0) {
+          gWrap.style.display = 'block';
+          const ths = gTable.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('');
+          const trs = gTable.rows.map(row => {
+            const cells = (Array.isArray(row) ? row : [row]).map(c => `<td>${escapeHtml(c)}</td>`).join('');
+            return `<tr>${cells}</tr>`;
+          }).join('');
+          gWrap.innerHTML = `
+            <div class="graphic-table-title">📊 ${escapeHtml(gTable.title || 'Reference Table')}</div>
+            <div class="graphic-table-wrap">
+              <table class="graphic-table">
+                <thead><tr>${ths}</tr></thead>
+                <tbody>${trs}</tbody>
+              </table>
+            </div>`;
+        } else {
+          gWrap.style.display = 'none';
+          gWrap.innerHTML = '';
+        }
+      }
+
       const allAnsweredOrGraded = s.graded || (s.mode === 'instant' && s.answers[s.index] !== undefined);
       const showScript = s.showListenScript || allAnsweredOrGraded;
       $('btnToggleListenScript').textContent = showScript ? '📄 スクリプトを隠す' : '📄 スクリプト表示';
@@ -3502,9 +3991,10 @@ ${catInst}
       return;
     }
 
-    // Case 2: Part 6 / Part 7 Reading Passage (Single or Double)
+    // Case 2: Part 6 / Part 7 Reading Passage (Single, Double, or Triple)
     const passage = cur.set.passage;
     const passage2 = cur.set.passage2;
+    const passage3 = cur.set.passage3;
     if (passage && passage.text) {
       split.classList.add('two-col');
       pCard.style.display = 'block';
@@ -3548,24 +4038,41 @@ ${catInst}
         });
       });
 
-      // Double passage handling
+      // Double / Triple passage handling
       const hasDoc2 = !!(passage2 && passage2.text);
-      $('passageDocTabs').style.display = hasDoc2 ? 'flex' : 'none';
-      if (hasDoc2) {
-        const viewMode = s.docView || 'both';
+      const hasDoc3 = !!(passage3 && passage3.text);
+      $('passageDocTabs').style.display = (hasDoc2 || hasDoc3) ? 'flex' : 'none';
+      if ($('btnDocTab3')) $('btnDocTab3').style.display = hasDoc3 ? 'inline-block' : 'none';
+      if ($('btnDocTabAll')) $('btnDocTabAll').textContent = hasDoc3 ? '📚 すべて (3文書)' : '📑 すべて (2文書)';
+      if (hasDoc2 || hasDoc3) {
+        let viewMode = s.docView || 'both';
+        if (viewMode === 'doc3' && !hasDoc3) viewMode = 'both';
         $('passageDoc1Section').style.display = (viewMode === 'both' || viewMode === 'doc1') ? 'block' : 'none';
-        $('passageDoc2Section').style.display = (viewMode === 'both' || viewMode === 'doc2') ? 'block' : 'none';
-        $('passage2TypeTag').textContent = passage2.type || 'Document 2';
-        $('passage2Title').textContent = passage2.title || 'Document 2';
-        let html2 = escapeHtml(passage2.text);
-        if (evQuote) html2 = highlightEvidenceInHtml(html2, evQuote).html;
-        $('passageBody2').innerHTML = html2;
-        $('passage2JpBox').textContent = passage2.jpTranslation || '和訳データはありません。';
-        $('passage2JpBox').style.display = $('passageJpBox').style.display;
+        $('passageDoc2Section').style.display = (hasDoc2 && (viewMode === 'both' || viewMode === 'doc2')) ? 'block' : 'none';
+        $('passageDoc3Section').style.display = (hasDoc3 && (viewMode === 'both' || viewMode === 'doc3')) ? 'block' : 'none';
+        if (hasDoc2) {
+          $('passage2TypeTag').textContent = passage2.type || 'Document 2';
+          $('passage2Title').textContent = passage2.title || 'Document 2';
+          let html2 = escapeHtml(passage2.text);
+          if (evQuote) html2 = highlightEvidenceInHtml(html2, evQuote).html;
+          $('passageBody2').innerHTML = html2;
+          $('passage2JpBox').textContent = passage2.jpTranslation || '和訳データはありません。';
+          $('passage2JpBox').style.display = $('passageJpBox').style.display;
+        }
+        if (hasDoc3) {
+          $('passage3TypeTag').textContent = passage3.type || 'Document 3';
+          $('passage3Title').textContent = passage3.title || 'Document 3';
+          let html3 = escapeHtml(passage3.text);
+          if (evQuote) html3 = highlightEvidenceInHtml(html3, evQuote).html;
+          $('passageBody3').innerHTML = html3;
+          $('passage3JpBox').textContent = passage3.jpTranslation || '和訳データはありません。';
+          $('passage3JpBox').style.display = $('passageJpBox').style.display;
+        }
         document.querySelectorAll('#passageDocTabs .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.docview === viewMode));
       } else {
         $('passageDoc1Section').style.display = 'block';
         $('passageDoc2Section').style.display = 'none';
+        if ($('passageDoc3Section')) $('passageDoc3Section').style.display = 'none';
       }
       return;
     }
@@ -3603,16 +4110,34 @@ ${catInst}
     const userAns = s.answers[idx];
     const isRevealed = s.graded || (s.mode === 'instant' && userAns !== undefined);
 
-    // Part 2 special handling (hide text before answer unless toggled)
+    // Part 1 & Part 2 special handling (hide option text before answer unless toggled)
+    const isP1 = set.part === 'part1';
     const isP2 = set.part === 'part2';
-    $('part2AudioWrap').style.display = isP2 ? 'block' : 'none';
-    const showP2Script = !isP2 || isRevealed || s.showP2Text;
-    if (isP2) {
+    const isAudioChoice = isP1 || isP2;
+    $('part1SceneCard').style.display = isP1 ? 'block' : 'none';
+    if (isP1) {
+      const showHint = s.showP1Hint !== false;
+      $('part1SceneBody').style.display = showHint ? 'block' : 'none';
+      $('part1SceneBody').textContent = q.sceneHint || '（状況ヒントなし）';
+      $('btnToggleP1Hint').textContent = showHint ? '🙈 ヒントを隠す' : '👁 状況ヒントを表示';
+      $('btnToggleP1Hint').classList.toggle('active', showHint);
+    }
+    $('part2AudioWrap').style.display = isAudioChoice ? 'block' : 'none';
+    const showP2Script = !isAudioChoice || isRevealed || s.showP2Text;
+    if (isAudioChoice) {
+      $('btnPlayP2').textContent = isP1 ? '▶️ (A)(B)(C)(D)の4択を再生' : '▶️ 質問＋(A)(B)(C)を再生';
+      $('p2StatusLine').textContent = isP1
+        ? '🎧 場面をイメージしながら、音声を聞いて最も適切な描写 (A)〜(D) を選んでください'
+        : '🎧 音声を聞いて最も適切な応答 (A)〜(C) を選んでください';
       $('btnToggleP2Text').textContent = showP2Script ? '🙈 英文を隠す' : '👁 英文を表示';
       $('btnToggleP2Text').classList.toggle('active', showP2Script);
     }
 
-    $('qStem').textContent = showP2Script ? `Q${idx + 1}. ${q.stem}` : `Q${idx + 1}. 🎧 音声を聞いて、最も適切な応答を選んでください。`;
+    if (isP1) {
+      $('qStem').textContent = `Q${idx + 1}. 🎧 場面に最も合う描写 (A)〜(D) を選んでください。`;
+    } else {
+      $('qStem').textContent = showP2Script ? `Q${idx + 1}. ${q.stem}` : `Q${idx + 1}. 🎧 音声を聞いて、最も適切な応答を選んでください。`;
+    }
 
     const optWrap = $('qOptions');
     optWrap.innerHTML = '';
@@ -3719,7 +4244,7 @@ ${catInst}
           state.session.showListenScript = true;
           renderPassageOrListeningPane();
         }
-        if (state.session.items[idx].set.passage2 && state.session.docView !== 'both') {
+        if ((state.session.items[idx].set.passage2 || state.session.items[idx].set.passage3) && state.session.docView !== 'both') {
           state.session.docView = 'both';
           renderPassageOrListeningPane();
         }
@@ -3840,7 +4365,7 @@ ${catInst}
     s.items.forEach(it => {
       if ((it.set.part === 'part6' || it.set.part === 'part7') && !seenSets.has(it.set.id)) {
         seenSets.add(it.set.id);
-        totalReadingWords += countEnWords(it.set.passage?.text) + countEnWords(it.set.passage2?.text);
+        totalReadingWords += countEnWords(it.set.passage?.text) + countEnWords(it.set.passage2?.text) + countEnWords(it.set.passage3?.text);
       }
     });
     const wpmEl = $('resWpmSub');
@@ -3930,6 +4455,7 @@ ${catInst}
   $('btnSpeakStem').addEventListener('click', () => {
     if (!state.session) return;
     const { set, q } = state.session.items[state.session.index];
+    if (set.part === 'part1') { playPart1Audio(); return; }
     if (set.part === 'part2') { playPart2Audio(); return; }
     const ansWord = q.options?.[q.answerIndex] || '';
     const isRev = state.session.graded || (state.session.mode === 'instant' && state.session.answers[state.session.index] !== undefined);
@@ -3943,11 +4469,16 @@ ${catInst}
     const p2 = state.session?.items[state.session.index]?.set?.passage2;
     if (p2?.text) speakEn(p2.text);
   });
+  $('btnSpeakPassage3').addEventListener('click', () => {
+    const p3 = state.session?.items[state.session.index]?.set?.passage3;
+    if (p3?.text) speakEn(p3.text);
+  });
   $('btnTogglePassageJp').addEventListener('click', () => {
     const box = $('passageJpBox');
     const show = box.style.display === 'none';
     box.style.display = show ? 'block' : 'none';
     if ($('passage2JpBox')) $('passage2JpBox').style.display = show ? 'block' : 'none';
+    if ($('passage3JpBox')) $('passage3JpBox').style.display = show ? 'block' : 'none';
     $('btnTogglePassageJp').classList.toggle('active', show);
   });
   document.querySelectorAll('#passageDocTabs .pill-btn').forEach(btn => {
@@ -4505,10 +5036,10 @@ ${transcript}
         </div>
         <div style="font-weight:700; font-size:0.89rem;">${escapeHtml(q.stem)}</div>
         ${q.mistakeNote ? `<div style="font-size:0.76rem; color:var(--primary);">📝 ${escapeHtml(q.mistakeNote)}</div>` : ''}
-        ${(set.passage?.title || set.listening?.title) ? `<div style="font-size:0.75rem; color:var(--text-muted);">${isL ? '🎧' : '📄'} ${escapeHtml(set.passage?.title || set.listening?.title)}${set.passage2?.title ? ' ＋ ' + escapeHtml(set.passage2.title) : ''}</div>` : ''}
+        ${(set.passage?.title || set.listening?.title) ? `<div style="font-size:0.75rem; color:var(--text-muted);">${isL ? '🎧' : '📄'} ${escapeHtml(set.passage?.title || set.listening?.title)}${set.passage2?.title ? ' ＋ ' + escapeHtml(set.passage2.title) : ''}${set.passage3?.title ? ' ＋ ' + escapeHtml(set.passage3.title) : ''}</div>` : ''}
       `;
       div.querySelector('.btn-b-play').addEventListener('click', () => {
-        const playItems = (set.part === 'part5' || set.part === 'part2') ? [{ set, q }] : set.questions.map(sq => ({ set, q: sq }));
+        const playItems = (set.part === 'part5' || set.part === 'part2' || set.part === 'part1') ? [{ set, q }] : set.questions.map(sq => ({ set, q: sq }));
         startSessionFromItems(playItems, { part: set.part, level: set.level, mode: 'instant', title: `復習: ${PART_LABELS[set.part]}`, tokenLabel: 'バンク復習 (0 tok)' });
       });
       div.querySelector('.btn-b-del').addEventListener('click', () => {
@@ -4654,7 +5185,7 @@ ${transcript}
     catWrap.innerHTML = '';
     Object.keys(CAT_LABELS).forEach(cat => {
       const list = state.attempts.filter(a => a.category === cat);
-      if (list.length === 0 && !['pos', 'tense', 'prep_conj', 'vocab', 'p2_wh', 'p34_detail', 'reading_detail'].includes(cat)) return;
+      if (list.length === 0 && !['p1_action', 'p1_state', 'pos', 'tense', 'prep_conj', 'vocab', 'p2_wh', 'p34_detail', 'reading_detail'].includes(cat)) return;
       const cOk = list.filter(a => a.correct).length;
       const cAcc = list.length > 0 ? Math.round((cOk / list.length) * 100) : 0;
       const color = list.length === 0 ? 'var(--border)' : (cAcc >= 80 ? 'var(--success)' : (cAcc >= 60 ? 'var(--warning)' : 'var(--danger)'));
@@ -4865,8 +5396,9 @@ ${transcript}
       ? { p2: 2, p3: 2, p5: 2, p7: 2, limitSec: 360, label: 'ライト8問 / 6分' }
       : { p2: 2, p3: 3, p5: 4, p7: 3, limitSec: 600, label: 'スタンダード12問 / 10分' };
 
+    const mockLevelHint = getLevelPromptHint(level);
     const prompt = `あなたはTOEIC L&Rテストの本番模試作成講師です。
-目標スコア「${level}点」レベル向けに、Listening & Reading 通しの「ミニ模試」を1回の出力で作成してください。
+目標スコア「${level}点」レベル向けに、Listening & Reading 通しの「ミニ模試」を1回の出力で作成してください。${mockLevelHint ? '\n' + mockLevelHint : ''}
 構成:
 - part2: 応答問題（3択）を【${counts.p2}問】
 - part3: 2人の会話（Man/Woman、6ターン程度）＋ 4択設問【${counts.p3}問】
@@ -5006,6 +5538,9 @@ ${transcript}
   document.querySelectorAll('#convSubtabs .subtab').forEach(btn => {
     btn.addEventListener('click', () => {
       stopAllAudio();
+      stopInstantRec();
+      if (state.rp && state.rp.rec) { try { state.rp.rec.stop(); } catch {} }
+      if (state.dictRec) { try { state.dictRec.stop(); } catch {} }
       document.querySelectorAll('#convSubtabs .subtab').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const target = btn.dataset.csub;
@@ -5013,32 +5548,141 @@ ${transcript}
     });
   });
 
-  // ===== Phase 3: Instant English Composition (瞬間英作文) =====
-  $('btnStartInstant').addEventListener('click', async () => {
+  // ===== Phase 3 & 5: Instant English Composition + 3-Step Practice Flow =====
+  const INST_LEVEL_META = {
+    lv1: { label: 'Lv.1 超基礎', words: '5〜7語', desc: '中学1年レベルの基本語彙と5〜7語の超短文。主語＋動詞のシンプルな骨格。' },
+    lv2: { label: 'Lv.2 基礎', words: '6〜10語', desc: '中学2〜3年レベルの基本文型（SVO/SVOO/SVC等）。平易な語彙で自然な短文。' },
+    lv3: { label: 'Lv.3 標準', words: '8〜12語', desc: '日常会話でよく使う標準表現（8〜12語）。前置詞句や簡単な接続詞を含む。' },
+    lv4: { label: 'Lv.4 応用', words: '12〜16語', desc: '複文・ビジネス日常表現（12〜16語）。理由・条件・丁寧な依頼などを含む。' },
+    lv5: { label: 'Lv.5 実践', words: '12〜20語', desc: 'ネイティブ口語・句動詞・複合構文を含む自然な実践レベル。' }
+  };
+
+  const INST_GRAMMAR_OPTIONS = {
+    single: [
+      { value: 'be_verb', label: 'be動詞・一般動詞・疑問詞', prompt: 'be動詞・一般動詞・疑問詞（what/where/when/who/how/why）を使った文' },
+      { value: 'tense', label: '時制（現在・過去・未来・進行形）', prompt: '時制（現在形・過去形・未来表現 will/be going to・現在/過去進行形）を意識した文' },
+      { value: 'modal', label: '助動詞（can / should / must / would等）', prompt: '助動詞（can, could, should, must, have to, may, would like to 等）を使った文' },
+      { value: 'inf_ger', label: '不定詞・動名詞', prompt: '不定詞（to不定詞の名詞的・形容詞的・副詞的用法）または動名詞（-ing）を使った文' },
+      { value: 'passive', label: '受動態', prompt: '受動態（be + 過去分詞）を自然に使う文' },
+      { value: 'perfect', label: '現在完了', prompt: '現在完了（have/has + 過去分詞：継続・経験・完了）を使った文' },
+      { value: 'comp', label: '比較（比較級・最上級・as...as）', prompt: '比較表現（比較級 -er/more、最上級 -est/most、as...as）を使った文' },
+      { value: 'rel', label: '関係代名詞・関係副詞', prompt: '関係代名詞（who/which/that）または関係副詞（where/when）を使った文' },
+      { value: 'conj_cond', label: '接続詞・仮定法・分詞構文', prompt: '接続詞（because/although/if/when/while等）、仮定法、または分詞構文を使った文' }
+    ],
+    combo: [
+      { value: 'combo_1', label: '複合Step 1（2文法ミックス：時制＋助動詞／不定詞など）', prompt: '複合Step 1：1文の中に2つの基本文法（例：時制＋助動詞、助動詞＋不定詞、進行形＋接続詞など）を自然に組み合わせた文' },
+      { value: 'combo_2', label: '複合Step 2（3文法ミックス：完了形＋関係詞＋接続詞など）', prompt: '複合Step 2：1文の中に3つ程度の文法要素（例：現在完了＋関係代名詞＋接続詞、受動態＋不定詞＋比較など）を自然に組み合わせた文' },
+      { value: 'combo_3', label: '複合Step 3（実践フルミックス：全範囲から自然な複文）', prompt: '複合Step 3：全文法範囲（時制・完了形・助動詞・不定詞/動名詞・受動態・比較・関係詞・接続詞/仮定法）から複数要素を自在に組み合わせた自然な複文' }
+    ]
+  };
+
+  function populateInstGrammarSelect(mode) {
+    state.instant.grammarMode = mode;
+    const sel = $('instGrammar');
+    if (!sel) return;
+    const opts = INST_GRAMMAR_OPTIONS[mode] || INST_GRAMMAR_OPTIONS.single;
+    sel.innerHTML = opts.map(o => `<option value="${o.value}">${escapeHtml(o.label)}</option>`).join('');
+    document.querySelectorAll('#instGrammarModePills .pill-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.gmode === mode);
+    });
+  }
+
+  document.querySelectorAll('#instGrammarModePills .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => populateInstGrammarSelect(btn.dataset.gmode));
+  });
+
+  function normalizeDictText(s) {
+    return String(s || '').toLowerCase().replace(/[.,!?'"’`\-;:()]/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function buildInstantDictBlanks(sentence) {
+    const STOP = new Set([
+      'a','an','the','i','you','he','she','it','we','they','me','him','her','us','them',
+      'my','your','his','its','our','their','is','am','are','was','were','be','been',
+      'to','of','in','on','at','for','by','with','from','and','or','but','so','if','that','this','these','those','do','does','did'
+    ]);
+    const tokens = String(sentence || '').trim().split(/\s+/).filter(Boolean);
+    const candidates = [];
+    tokens.forEach((tok, idx) => {
+      const clean = tok.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, '');
+      if (clean.length >= 3 && !STOP.has(clean.toLowerCase())) {
+        candidates.push({ idx, clean });
+      }
+    });
+    const want = tokens.length <= 5 ? Math.min(2, Math.max(1, candidates.length)) : Math.min(3, Math.max(2, candidates.length));
+    const chosen = new Set();
+    if (candidates.length > 0) {
+      for (let k = 0; k < want; k++) {
+        const pos = Math.floor(((k + 0.5) * candidates.length) / want);
+        const c = candidates[Math.min(candidates.length - 1, pos)];
+        if (c) chosen.add(c.idx);
+      }
+    }
+    // Fallback if very short sentence with only stop words
+    if (chosen.size === 0 && tokens.length > 0) {
+      chosen.add(Math.min(tokens.length - 1, Math.floor(tokens.length / 2)));
+    }
+    return { tokens, blankIndices: Array.from(chosen).sort((a, b) => a - b) };
+  }
+
+  function updateInstStepIndicator() {
+    const st = state.instant;
+    const bar = $('instStepIndicator');
+    if (!bar) return;
+    bar.style.display = (st.threeStep && st.index < st.items.length) ? 'flex' : 'none';
+    bar.querySelectorAll('.inst-step-item').forEach(el => {
+      const sNum = Number(el.dataset.step);
+      el.classList.remove('active', 'done');
+      if (sNum < st.step) el.classList.add('done');
+      else if (sNum === st.step) el.classList.add('active');
+    });
+  }
+
+  function setInstantStep(stepNum) {
+    stopAllAudio();
+    stopInstantRec();
+    state.instant.step = stepNum;
+    updateInstStepIndicator();
+    $('instStep1Pane').style.display = stepNum === 1 ? 'block' : 'none';
+    $('instStep2Pane').style.display = stepNum === 2 ? 'block' : 'none';
+    $('instStep3Pane').style.display = stepNum === 3 ? 'block' : 'none';
+    if (stepNum === 2) renderInstantStep2();
+    if (stepNum === 3) renderInstantStep3();
+  }
+
+  async function startInstantSession() {
     const theme = $('instTheme').value;
     const level = $('instLevel').value;
+    const grammarVal = $('instGrammar').value;
+    const grammarMode = state.instant.grammarMode || 'single';
     const count = Number($('instCount').value || 5);
+    const threeStep = !!($('chkInstThreeStep') && $('chkInstThreeStep').checked);
+
     const themeMap = {
       daily: '日常会話・雑談', travel: '旅行・ホテル・レストラン',
       office: '職場・ビジネス雑談', opinion: '意見・感想の表現', trouble: 'トラブル対応・依頼・お断り'
     };
-    const lvlMap = {
-      basic: '中学英語のシンプルな単語・文法で言える基礎レベル',
-      intermediate: '自然な日常英会話でよく使われる中級レベル',
-      advanced: 'ネイティブが実際に使うこなれた口語表現・句動詞レベル'
-    };
+    const lvlInfo = INST_LEVEL_META[level] || INST_LEVEL_META.lv3;
+    const gList = INST_GRAMMAR_OPTIONS[grammarMode] || INST_GRAMMAR_OPTIONS.single;
+    const gInfo = gList.find(g => g.value === grammarVal) || gList[0];
 
     const btn = $('btnStartInstant');
     btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> お題を作成中...';
-    const prompt = `あなたは英会話講師です。瞬間英作文トレーニング用のお題を【${count}問】作成してください。
-テーマ: ${themeMap[theme]}
-レベル: ${lvlMap[level]}
+    const prompt = `あなたは英会話・英文法指導のプロ講師です。瞬間英作文トレーニング用のお題を【${count}問】作成してください。
+- シーン・テーマ: ${themeMap[theme]}
+- 難易度: ${lvlInfo.label}（語数目安: ${lvlInfo.words}）— ${lvlInfo.desc}
+- 文法指定: ${gInfo.prompt}
+
+ルール:
+- すべての問題で指定された文法項目と難易度・語数目安（${lvlInfo.words}）を厳守すること。
+- 各問題に、その英文で使われている具体的な文法項目タグ（grammarTags：例 ["現在完了", "不定詞"]）を1〜3個付けること。
 
 必ず以下のJSON形式のみで返答してください:
 {
   "items": [
     {
       "scene": "短い場面タグ",
+      "grammarTags": ["文法タグ1", "文法タグ2"],
       "jp": "学習者が英語に訳すべき自然な日本語文（1文）",
       "modelAnswer": "最も自然な英語の模範解答",
       "altAnswer": "別の自然な言い方（1つ）",
@@ -5050,7 +5694,20 @@ ${transcript}
       const { json } = await callGemini(prompt, true, 'df_instant');
       const items = Array.isArray(json.items) ? json.items : [];
       if (items.length === 0) throw new Error('お題を生成できませんでした');
-      state.instant = { items, index: 0, passed: 0, rec: null };
+      state.instant = {
+        ...state.instant,
+        items,
+        index: 0,
+        passed: 0,
+        rec: null,
+        levelLabel: lvlInfo.label,
+        threeStep,
+        step: 1,
+        currentTargetEn: '',
+        dictMode: 'blank',
+        dictBlanks: [],
+        dictChecked: false
+      };
       $('instSetupPanel').style.display = 'none';
       $('instStage').style.display = 'block';
       renderInstantItem();
@@ -5059,34 +5716,74 @@ ${transcript}
     } finally {
       btn.disabled = false; btn.textContent = '⚡ 瞬間英作文をスタート';
     }
-  });
+  }
+  $('btnStartInstant').addEventListener('click', startInstantSession);
 
   function renderInstantItem() {
+    stopAllAudio();
+    stopInstantRec();
     const st = state.instant;
+    $('instModeBadge').textContent = st.threeStep ? '🔄 3ステップ実践' : '⚡ 英作文のみ';
+
     if (st.index >= st.items.length) {
       $('instProgressText').textContent = '🏁 瞬間英作文 完了';
+      $('instScoreBadge').textContent = `合格: ${st.passed}問`;
       $('instSceneTag').textContent = 'RESULT';
+      $('instLevelTag').textContent = st.levelLabel || '';
       $('instJpPrompt').textContent = `${st.passed} / ${st.items.length} 問合格！お疲れ様でした！`;
-      $('instHintText').textContent = '別のテーマやレベルでもう1セット挑戦してみましょう。';
-      $('instUserInput').value = '';
-      $('instFeedbackArea').innerHTML = '';
-      $('btnGradeInstant').style.display = 'none';
-      $('btnInstShowModel').style.display = 'none';
-      $('btnInstNext').style.display = 'none';
+      $('instGrammarTags').innerHTML = '';
+      $('instHintText').textContent = '別の文法・難易度や複合ステップアップでもう1セット挑戦してみましょう。';
+      $('instStepIndicator').style.display = 'none';
+      $('instStep1Pane').style.display = 'none';
+      $('instStep2Pane').style.display = 'none';
+      $('instStep3Pane').style.display = 'none';
+      $('instFinishActions').style.display = 'flex';
       return;
     }
+
     const it = st.items[st.index];
+    st.step = 1;
+    st.currentTargetEn = it.modelAnswer || '';
+    st.dictChecked = false;
+    $('instFinishActions').style.display = 'none';
     $('instProgressText').textContent = `瞬間英作文 ${st.index + 1} / ${st.items.length}`;
     $('instScoreBadge').textContent = `合格: ${st.passed}問`;
     $('instSceneTag').textContent = it.scene || '瞬間英作文';
+    $('instLevelTag').textContent = st.levelLabel || '';
     $('instJpPrompt').textContent = it.jp || '';
+
+    const gWrap = $('instGrammarTags');
+    gWrap.innerHTML = '';
+    const tags = Array.isArray(it.grammarTags) ? it.grammarTags : [];
+    tags.forEach(t => {
+      const sp = document.createElement('span');
+      sp.className = 'tag-cat';
+      sp.textContent = `#${t}`;
+      gWrap.appendChild(sp);
+    });
+
     $('instHintText').textContent = it.hint ? `💡 ヒント: ${it.hint}` : '';
     $('instUserInput').value = '';
     $('instFeedbackArea').innerHTML = '';
     $('btnGradeInstant').style.display = 'inline-flex';
     $('btnGradeInstant').disabled = false;
+    $('btnGradeInstant').textContent = '✨ AI採点する';
     $('btnInstShowModel').style.display = 'inline-flex';
+    $('btnInstToStep2').style.display = 'none';
     $('btnInstNext').style.display = 'none';
+    $('btnInstNext').textContent = st.index === st.items.length - 1 ? '🏁 結果を見る' : '次の問題へ →';
+    setInstantStep(1);
+  }
+
+  function showStep1AdvanceButton(confirmedEn) {
+    state.instant.currentTargetEn = confirmedEn || state.instant.items[state.instant.index]?.modelAnswer || '';
+    if (state.instant.threeStep) {
+      $('btnInstToStep2').style.display = 'inline-flex';
+      $('btnInstNext').style.display = 'none';
+    } else {
+      $('btnInstToStep2').style.display = 'none';
+      $('btnInstNext').style.display = 'inline-flex';
+    }
   }
 
   $('btnInstMic').addEventListener('click', () => {
@@ -5113,10 +5810,11 @@ ${transcript}
     if (!it) return;
     $('instFeedbackArea').innerHTML = `
       <div class="grade-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
           <strong>📘 模範解答</strong>
           <div style="display:flex; gap:4px;">
             <button class="mini-btn" id="btnInstSpkM">🔊 再生</button>
+            <button class="mini-btn" id="btnInstSvxM">📐 SVOCM</button>
             <button class="mini-btn" id="btnInstSaveM">⭐ My辞書</button>
           </div>
         </div>
@@ -5124,8 +5822,9 @@ ${transcript}
         ${it.altAnswer ? `<div style="font-size:0.82rem; color:var(--text-muted);">別解: ${escapeHtml(it.altAnswer)}</div>` : ''}
       </div>`;
     $('btnInstSpkM').addEventListener('click', () => speakEn(it.modelAnswer));
+    $('btnInstSvxM').addEventListener('click', () => openLingoFlowSyntax(it.modelAnswer, it.jp));
     $('btnInstSaveM').addEventListener('click', () => addToLingoFlowDict({ word: it.modelAnswer, meaning: it.jp, tags: ['瞬間英作文'] }));
-    $('btnInstNext').style.display = 'inline-flex';
+    showStep1AdvanceButton(it.modelAnswer);
   });
 
   $('btnGradeInstant').addEventListener('click', async () => {
@@ -5174,17 +5873,217 @@ ${transcript}
       $('btnInstSaveNat').addEventListener('click', () => addToLingoFlowDict({ word: nat, meaning: it.jp, note: `元の解答: ${ans}`, tags: ['瞬間英作文'] }));
       speakEn(nat);
       btn.style.display = 'none';
-      $('btnInstNext').style.display = 'inline-flex';
+      showStep1AdvanceButton(nat);
     } catch (err) {
       showToast(err.message);
       btn.disabled = false; btn.textContent = '✨ AI採点する';
     }
   });
 
+  // --- Step 2: Local Dictation (0 tokens) ---
+  function renderInstantStep2() {
+    const st = state.instant;
+    const target = st.currentTargetEn || st.items[st.index]?.modelAnswer || '';
+    st.dictChecked = false;
+    $('instDictResultArea').innerHTML = '';
+    $('btnInstToStep3').style.display = 'none';
+    document.querySelectorAll('#instDictModePills .pill-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.idict === st.dictMode);
+    });
+
+    const work = $('instDictWorkArea');
+    if (st.dictMode === 'blank') {
+      const { tokens, blankIndices } = buildInstantDictBlanks(target);
+      const blankSet = new Set(blankIndices);
+      st.dictBlanks = blankIndices;
+      const htmlTokens = tokens.map((tok, i) => {
+        if (!blankSet.has(i)) return escapeHtml(tok);
+        const m = tok.match(/^([^A-Za-z0-9']*)([A-Za-z0-9'-]+)([^A-Za-z0-9']*)$/);
+        const pre = m ? m[1] : '';
+        const core = m ? m[2] : tok;
+        const suf = m ? m[3] : '';
+        return `${escapeHtml(pre)}<input type="text" class="dict-blank-input inst-s2-blank" data-ans="${escapeHtml(core)}" placeholder="____" autocomplete="off" autocapitalize="off">${escapeHtml(suf)}`;
+      }).join(' ');
+      work.innerHTML = `<div class="inst-dict-sentence">${htmlTokens}</div>`;
+    } else {
+      work.innerHTML = `<textarea id="instDictFullInput" rows="2" style="width:100%; resize:vertical; margin:8px 0;" placeholder="聞こえた英文をすべて入力してください..." autocomplete="off" autocapitalize="off"></textarea>`;
+    }
+    speakEn(target);
+  }
+
+  document.querySelectorAll('#instDictModePills .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.instant.dictMode = btn.dataset.idict;
+      renderInstantStep2();
+    });
+  });
+
+  $('btnInstToStep2').addEventListener('click', () => setInstantStep(2));
+  $('btnInstDictPlay').addEventListener('click', () => {
+    const target = state.instant.currentTargetEn;
+    if (target) speakEn(target);
+  });
+  $('btnInstDictSlow').addEventListener('click', () => {
+    const target = state.instant.currentTargetEn;
+    if (!target || !('speechSynthesis' in window)) return;
+    stopAllAudio();
+    const u = new SpeechSynthesisUtterance(target);
+    u.lang = 'en-US';
+    u.rate = 0.75;
+    const v = pickVoice('en-US', 0);
+    if (v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  });
+  $('btnInstDictStop').addEventListener('click', stopAllAudio);
+
+  $('btnInstDictCheck').addEventListener('click', () => {
+    const st = state.instant;
+    const target = st.currentTargetEn || '';
+    const resArea = $('instDictResultArea');
+
+    if (st.dictMode === 'blank') {
+      const inputs = Array.from(document.querySelectorAll('#instDictWorkArea .inst-s2-blank'));
+      if (inputs.length === 0) return;
+      let ok = 0;
+      const details = [];
+      inputs.forEach((inp, idx) => {
+        const ans = String(inp.dataset.ans || '').trim();
+        const user = String(inp.value || '').trim();
+        const isOk = normalizeDictText(user) === normalizeDictText(ans);
+        inp.classList.remove('ok', 'ng');
+        inp.classList.add(isOk ? 'ok' : 'ng');
+        if (isOk) {
+          ok++;
+          details.push(`(${idx + 1}) <span class="inst-word-correct">${escapeHtml(ans)}</span> ✅`);
+        } else {
+          details.push(`(${idx + 1}) <span class="inst-word-wrong">${escapeHtml(user || '未入力')}</span>→ <span class="inst-word-correct">${escapeHtml(ans)}</span>`);
+        }
+      });
+      const pct = Math.round((ok / inputs.length) * 100);
+      resArea.innerHTML = `
+        <div class="inst-dict-diff">
+          <div style="font-weight:800; margin-bottom:4px; color:${ok === inputs.length ? 'var(--success)' : 'var(--primary)'};">
+            🎯 穴埋め判定: ${ok} / ${inputs.length} 正解（${pct}%）
+          </div>
+          <div>${details.join(' &nbsp;/&nbsp; ')}</div>
+        </div>`;
+    } else {
+      const inp = $('instDictFullInput');
+      const userText = inp ? inp.value.trim() : '';
+      const targetWords = target.trim().split(/\s+/).filter(Boolean);
+      const userWords = userText.trim().split(/\s+/).filter(Boolean);
+      let ok = 0;
+      const diffHtml = targetWords.map((tw, i) => {
+        const uw = userWords[i] || '';
+        if (normalizeDictText(uw) === normalizeDictText(tw)) {
+          ok++;
+          return `<span class="inst-word-correct">${escapeHtml(tw)}</span>`;
+        }
+        return `${uw ? `<span class="inst-word-wrong">${escapeHtml(uw)}</span>` : ''}<span class="inst-word-correct">${escapeHtml(tw)}</span>`;
+      }).join(' ');
+      const pct = targetWords.length > 0 ? Math.round((ok / targetWords.length) * 100) : 0;
+      resArea.innerHTML = `
+        <div class="inst-dict-diff">
+          <div style="font-weight:800; margin-bottom:4px; color:${pct >= 90 ? 'var(--success)' : 'var(--primary)'};">
+            🎯 全文判定: 一致率 ${pct}%（${ok} / ${targetWords.length} 語）
+          </div>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">赤取消=誤入力 / 緑=正解</div>
+          <div>${diffHtml}</div>
+        </div>`;
+    }
+    st.dictChecked = true;
+    $('btnInstToStep3').style.display = 'inline-flex';
+  });
+
+  // --- Step 3: Local Speaking Check (0 tokens) ---
+  function renderInstantStep3() {
+    const st = state.instant;
+    const it = st.items[st.index];
+    const target = st.currentTargetEn || it?.modelAnswer || '';
+    $('instSpeakTargetEn').textContent = target;
+    $('instSpeakTargetJp').textContent = it?.jp || '';
+    $('instSpeakResultArea').innerHTML = '';
+    $('btnInstStep3Next').textContent = st.index === st.items.length - 1 ? '🏁 結果を見る' : '次の問題へ →';
+  }
+
+  $('btnInstToStep3').addEventListener('click', () => setInstantStep(3));
+  $('btnInstSpeakPlay').addEventListener('click', () => {
+    const target = state.instant.currentTargetEn;
+    if (target) speakEn(target);
+  });
+  $('btnInstSpeakStop').addEventListener('click', () => {
+    stopAllAudio();
+    stopInstantRec();
+  });
+  $('btnInstSpeakLoop').addEventListener('click', async () => {
+    const box = $('instSpeakTargetBox');
+    const target = state.instant.currentTargetEn;
+    if (!target) return;
+    if (box.classList.contains('looping')) {
+      stopAllAudio();
+      showToast('⏹ リピート再生を停止しました');
+      return;
+    }
+    stopAllAudio();
+    const myId = state.audioPlayId;
+    box.classList.add('looping');
+    showToast('🔁 リピート再生を開始しました（⏹ 停止で終了）');
+    while (myId === state.audioPlayId) {
+      await speakUtteranceAsync(target, { locale: 'en-US', pitch: 1.0, speakerIndex: 0 });
+      if (myId !== state.audioPlayId) break;
+      await sleepMs(Math.min(2600, Math.max(1100, target.length * 36)));
+    }
+    box.classList.remove('looping');
+  });
+
+  $('btnInstSpeakRec').addEventListener('click', () => {
+    if (!SpeechRec) { showToast('このブラウザは音声認識に対応していません'); return; }
+    if (state.instant.rec) { state.instant.rec.stop(); return; }
+    stopAllAudio();
+    const target = state.instant.currentTargetEn || '';
+    const rec = new SpeechRec();
+    rec.lang = 'en-US';
+    rec.interimResults = false;
+    state.instant.rec = rec;
+    const btn = $('btnInstSpeakRec');
+    btn.classList.add('recording');
+    btn.textContent = '⏹ 録音中...';
+    rec.onresult = (e) => {
+      const spoken = Array.from(e.results).map(r => r[0].transcript).join(' ');
+      const res = calcSpeechMatch(target, spoken);
+      const badgeColor = res.score >= 85 ? 'var(--success)' : (res.score >= 60 ? 'var(--warning)' : 'var(--danger)');
+      $('instSpeakResultArea').innerHTML = `
+        <div class="shadow-check-box" style="display:flex;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <strong style="color:${badgeColor};">🎯 発話一致度: ${res.score}% (${res.matched}/${res.total}語)</strong>
+            <span style="font-size:0.72rem; color:var(--text-muted);">緑=一致 / 赤下線=要練習</span>
+          </div>
+          <div style="font-size:0.92rem; line-height:1.7;">${res.tokensHtml}</div>
+          <div style="font-size:0.76rem; color:var(--text-muted);">認識結果: ${escapeHtml(spoken)}</div>
+        </div>`;
+      recordSharedStudy(1);
+      showToast(`✅ 発話チェック完了（一致度 ${res.score}%）`);
+    };
+    rec.onerror = (e) => showToast('音声認識エラー: ' + e.error);
+    rec.onend = () => {
+      state.instant.rec = null;
+      btn.classList.remove('recording');
+      btn.textContent = '🎤 発話を録音チェック';
+    };
+    rec.start();
+  });
+
   $('btnInstNext').addEventListener('click', () => { state.instant.index++; renderInstantItem(); });
+  $('btnInstStep3Next').addEventListener('click', () => { state.instant.index++; renderInstantItem(); });
+  $('btnInstBackSetup').addEventListener('click', () => $('btnExitInstant').click());
+  $('btnInstRestart').addEventListener('click', () => {
+    $('instStage').style.display = 'none';
+    $('instSetupPanel').style.display = 'block';
+    startInstantSession();
+  });
   $('btnExitInstant').addEventListener('click', () => {
     stopAllAudio();
-    if (state.instant.rec) state.instant.rec.stop();
+    stopInstantRec();
     $('instStage').style.display = 'none';
     $('instSetupPanel').style.display = 'block';
   });
@@ -5611,6 +6510,7 @@ ${transcript}
   updateTtsLabel();
   state.setup.level = Number(state.prefs.targetScore || 700);
   document.querySelectorAll('#levelPills .pill-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.level) === state.setup.level));
+  populateInstGrammarSelect('single');
   updateHomeSummary();
   renderRpHistory();
   updateDfSyncUI();
