@@ -374,7 +374,7 @@
   /* Setup Grid */
   .setup-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
     gap: 11px;
     margin-bottom: 12px;
   }
@@ -523,7 +523,7 @@
     align-items: start;
   }
   .drill-split.two-col {
-    grid-template-columns: 1.12fr 1fr;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
   }
   .passage-card {
     background: var(--surface);
@@ -903,7 +903,7 @@
   /* Dashboard & Analytics */
   .stat-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
     gap: 10px;
     margin-bottom: 12px;
   }
@@ -920,7 +920,7 @@
 
   .cat-bar-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
     gap: 10px;
   }
   .cat-bar-item {
@@ -1633,6 +1633,151 @@
     .setup-box { min-width: 0; }
     .setup-box select { max-width: 100%; font-size: 0.8rem; padding: 6px 6px; }
   }
+  /* ===== Mobile & Foldable (OPPO Find N6) Responsive Polish ===== */
+  header, .header-inner, main, .view-section, .card, .card-title, .setup-box,
+  .drill-split, .passage-card, .question-card, .quick5-bar, .setup-footer-bar {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .quick5-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 220px;
+  }
+  .quick5-title {
+    font-size: 0.9rem;
+    color: var(--primary);
+  }
+  .quick5-sub {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+  .quick5-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+  .quick5-btn {
+    padding: 7px 14px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  .drill-header-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .setup-footer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .setup-footer-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 640px) {
+    .hide-paren-mobile { display: none; }
+
+    /* Requirement 4: Quick 5-min bar condensed to 1 compact action row & subtext hidden */
+    .quick5-bar {
+      padding: 8px 10px;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .quick5-info {
+      flex: 1 1 100%;
+    }
+    .quick5-title {
+      font-size: 0.84rem;
+    }
+    .quick5-sub {
+      display: none;
+    }
+    .quick5-actions {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .quick5-actions .lf-due-badge {
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+    .quick5-btn {
+      margin-left: auto;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+    }
+
+    /* Requirement 5: Setup card whitespace reduction */
+    .drill-header-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 6px;
+    }
+    .drill-header-actions .btn-outline {
+      justify-content: center;
+      padding: 6px 6px !important;
+      font-size: 0.75rem !important;
+      white-space: nowrap;
+    }
+    #levelPills {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+    }
+    #levelPills .pill-btn {
+      padding: 5px 2px;
+      font-size: 0.72rem;
+      text-align: center;
+    }
+    .setup-footer-bar {
+      gap: 8px;
+    }
+    #modePills {
+      width: 100%;
+      gap: 4px;
+    }
+    #modePills .pill-btn {
+      padding: 4px 8px;
+      font-size: 0.74rem;
+    }
+    .setup-footer-actions {
+      width: 100%;
+      gap: 6px;
+    }
+    #btnStartSrsQuick,
+    #btnStartWrongQuick {
+      flex: 1 1 0;
+      justify-content: center;
+      padding: 7px 6px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+    #btnGenerateDrill {
+      flex: 1 1 100%;
+      justify-content: center;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1673,25 +1818,25 @@
     <div id="setupPanel">
       <!-- Phase 2 (C-3 & A-2): 今日の5分おまかせメニュー + LingoFlow My辞書復習バッジ -->
       <div class="quick5-bar" id="quick5MinBar">
-        <div style="display:flex; flex-direction:column; gap:2px; min-width:0;">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong style="font-size:0.9rem; color:var(--primary);">⚡ 今日の5分 おまかせメニュー</strong>
-            <a class="lf-due-badge" id="btnLfDueBadge" href="../LingoFlow/?tab=dictionary" target="_blank" rel="noopener" style="display:none;" title="LingoFlowのMy辞書タブを開く">📖 My辞書復習 0件</a>
-          </div>
-          <span id="quick5MinSub" style="font-size:0.76rem; color:var(--text-muted);">復習待ち・時間超過・弱点から最適な5問を自動ピックアップ</span>
+        <div class="quick5-info">
+          <strong class="quick5-title">⚡ 今日の5分 おまかせメニュー</strong>
+          <span id="quick5MinSub" class="quick5-sub">復習待ち・時間超過・弱点から最適な5問を自動ピックアップ</span>
         </div>
-        <button class="btn-primary" id="btnQuick5MinSet" style="padding:7px 14px; font-size:0.82rem; white-space:nowrap;">⚡ 今日の5分セット</button>
+        <div class="quick5-actions">
+          <a class="lf-due-badge" id="btnLfDueBadge" href="../LingoFlow/?tab=dictionary" target="_blank" rel="noopener" style="display:none;" title="LingoFlowのMy辞書タブを開く">📖 My辞書復習 0件</a>
+          <button class="btn-primary quick5-btn" id="btnQuick5MinSet">⚡ 今日の5分セット</button>
+        </div>
       </div>
 
       <div class="card">
         <div class="card-title">
           <span>🎯 TOEIC L&amp;R 実践トレーニング（Part 1〜7対応）</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <div class="drill-header-actions">
             <button class="btn-outline" id="btnStartMyVocabToeic" style="border-color:var(--primary); color:var(--primary); padding:5px 10px; font-size:0.78rem;" title="LingoFlowのMy辞書から復習対象語彙を抽出してPart 5風問題を出題">
               📖 My辞書から出題
             </button>
             <button class="btn-outline" id="btnAiRecommend" style="border-color:var(--accent); color:var(--accent); padding:5px 11px; font-size:0.78rem;">
-              🤖 AIおすすめ演習（弱点優先）
+              🤖 AIおすすめ演習<span class="hide-paren-mobile">（弱点優先）</span>
             </button>
           </div>
         </div>
@@ -1804,19 +1949,19 @@
           </div>
         </div>
 
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding-top:8px; border-top:1px solid var(--border);">
+        <div class="setup-footer-bar">
           <div class="pill-group" id="modePills">
             <span style="font-size:0.76rem; color:var(--text-muted); font-weight:700;">解答方式:</span>
             <button class="pill-btn active" data-mode="instant">⚡ 1問ずつ即解説</button>
-            <button class="pill-btn" data-mode="test">⏱ まとめて採点（本番風）</button>
+            <button class="pill-btn" data-mode="test">⏱ まとめて採点<span class="hide-paren-mobile">（本番風）</span></button>
           </div>
 
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <div class="setup-footer-actions">
             <button class="btn-outline" id="btnStartSrsQuick" style="display:none; color:var(--warning); border-color:var(--warning);">
-              ⏰ 今日のSRS復習（0 tok）
+              ⏰ 今日のSRS復習<span class="hide-paren-mobile">（0 tok）</span>
             </button>
             <button class="btn-outline" id="btnStartWrongQuick" style="display:none; color:var(--danger); border-color:var(--danger);">
-              🔥 間違い復習（0 tok）
+              🔥 間違い復習<span class="hide-paren-mobile">（0 tok）</span>
             </button>
             <button class="btn-accent" id="btnGenerateDrill">
               ✨ AI問題を生成してスタート
@@ -3810,7 +3955,7 @@
       $('wrongCountBadge').textContent = wrongs;
       $('wrongCountBadge').style.display = 'inline-block';
       $('btnStartWrongQuick').style.display = 'inline-flex';
-      $('btnStartWrongQuick').textContent = `🔥 間違い復習 ${wrongs}問（0 tok）`;
+      $('btnStartWrongQuick').innerHTML = `🔥 間違い復習 ${wrongs}問<span class="hide-paren-mobile">（0 tok）</span>`;
     } else {
       $('wrongCountBadge').style.display = 'none';
       $('btnStartWrongQuick').style.display = 'none';
@@ -3819,7 +3964,7 @@
     if (srsBtn) {
       if (srsDue > 0) {
         srsBtn.style.display = 'inline-flex';
-        srsBtn.textContent = `⏰ 今日のSRS復習 ${srsDue}問（0 tok）`;
+        srsBtn.innerHTML = `⏰ 今日のSRS復習 ${srsDue}問<span class="hide-paren-mobile">（0 tok）</span>`;
       } else {
         srsBtn.style.display = 'none';
       }
@@ -3884,10 +4029,10 @@
     const cands = getQuick5MinBankCandidates();
     if (cands.length >= 3) {
       const cnt = Math.min(5, cands.length);
-      btn.textContent = `⚡ 今日の5分セット（0 tok・${cnt}問）`;
+      btn.innerHTML = `⚡ 今日の5分セット<span class="hide-paren-mobile">（0 tok・${cnt}問）</span>`;
       sub.textContent = `バンクの期限到来・間違い・時間超過から${cnt}問を即座に復習（API消費なし）`;
     } else {
-      btn.textContent = '⚡ 今日の5分セット（AI生成あり）';
+      btn.innerHTML = '⚡ 今日の5分セット<span class="hide-paren-mobile">（AI生成あり）</span>';
       sub.textContent = cands.length > 0
         ? `復習対象${cands.length}問＋不足分(${5 - cands.length}問)を弱点/My辞書から自動生成して5問セットを開始`
         : '弱点パートまたはMy辞書未習得語彙から5問セットを自動生成して開始';
