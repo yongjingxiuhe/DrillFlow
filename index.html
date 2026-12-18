@@ -29,6 +29,7 @@
     --z-modal: 100;
     --z-popup: 160;
     --z-confirm: 220;
+    --z-select: 240;
     --z-abort: 260;
     --z-toast: 300;
   }
@@ -433,6 +434,11 @@
     border: 1px solid var(--border);
     color: var(--text);
   }
+  .timer-pill.waiting {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
   .timer-pill.over {
     background: var(--danger-soft);
     border-color: var(--danger);
@@ -475,6 +481,16 @@
     display: flex;
     align-items: center;
     gap: 6px;
+  }
+  .audio-status-line.error {
+    color: var(--danger);
+  }
+  .mini-btn.highlight-attention {
+    background: var(--warning-soft);
+    color: var(--warning);
+    border: 1.5px solid var(--warning);
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    animation: pulse 1.2s infinite;
   }
   .script-box {
     margin-top: 10px;
@@ -1778,6 +1794,295 @@
     }
   }
 
+
+  /* ===== Custom Select UI (Replaces OS-native <select> dropdowns) ===== */
+  select.custom-select-native {
+    display: none !important;
+  }
+  .custom-select-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.84rem;
+    font-family: inherit;
+    line-height: 1.4;
+    cursor: pointer;
+    text-align: left;
+    max-width: 100%;
+    min-width: 0;
+    transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .custom-select-trigger:hover {
+    border-color: var(--primary);
+    background: var(--surface);
+  }
+  .custom-select-trigger:focus-visible,
+  .custom-select-trigger[aria-expanded="true"] {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary-soft);
+    background: var(--surface);
+  }
+  .custom-select-trigger:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  .custom-select-trigger.custom-select-hidden {
+    display: none !important;
+  }
+  .form-group .custom-select-trigger {
+    width: 100%;
+    padding: 8px 11px;
+  }
+  .custom-select-trigger-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .custom-select-chevron {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    color: var(--text-muted);
+    transition: transform 0.18s ease, color 0.16s ease;
+  }
+  .custom-select-trigger[aria-expanded="true"] .custom-select-chevron {
+    transform: rotate(180deg);
+    color: var(--primary);
+  }
+  @media (max-width: 820px) {
+    .setup-box .custom-select-trigger {
+      max-width: 100%;
+      font-size: 0.8rem;
+      padding: 6px 8px;
+    }
+  }
+  @media (max-width: 480px) {
+    .custom-select-trigger {
+      max-width: 100%;
+    }
+  }
+
+  /* Custom Select Backdrop & Panel */
+  .modal-backdrop.custom-select-backdrop {
+    z-index: var(--z-select);
+    padding: 0;
+    background: rgba(15, 23, 42, 0.16);
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  [data-theme="dark"] .modal-backdrop.custom-select-backdrop {
+    background: rgba(0, 0, 0, 0.34);
+  }
+  .custom-select-panel {
+    position: fixed;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 220px;
+    max-width: min(380px, calc(100vw - 24px));
+    max-height: min(360px, calc(100vh - 24px));
+    animation: csMenuPop 0.13s ease-out;
+  }
+  [data-theme="dark"] .custom-select-panel {
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  }
+  @keyframes csMenuPop {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .custom-select-handle {
+    display: none;
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border);
+    margin: 10px auto 4px;
+    flex-shrink: 0;
+  }
+  .custom-select-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-shrink: 0;
+  }
+  .custom-select-title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .custom-select-close {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .custom-select-close:hover {
+    color: var(--text);
+    border-color: var(--primary);
+  }
+  .custom-select-list {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .custom-select-group-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    padding: 8px 10px 4px;
+    letter-spacing: 0.02em;
+    user-select: none;
+  }
+  .custom-select-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 11px;
+    min-height: 36px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.84rem;
+    font-family: inherit;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .custom-select-option:hover,
+  .custom-select-option:focus-visible {
+    background: var(--surface-2);
+    outline: none;
+  }
+  .custom-select-option.selected {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+    border-color: rgba(37, 99, 235, 0.22);
+  }
+  [data-theme="dark"] .custom-select-option.selected {
+    border-color: rgba(59, 130, 246, 0.35);
+  }
+  .custom-select-option:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .custom-select-option-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    word-break: break-word;
+  }
+  .custom-select-check {
+    flex: 0 0 auto;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--primary);
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .custom-select-option.selected .custom-select-check {
+    opacity: 1;
+  }
+
+  /* Mobile Bottom Sheet (<= 640px) */
+  @media (max-width: 640px) {
+    .modal-backdrop.custom-select-backdrop {
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      align-items: flex-end;
+      justify-content: center;
+    }
+    [data-theme="dark"] .modal-backdrop.custom-select-backdrop {
+      background: rgba(0, 0, 0, 0.62);
+    }
+    .custom-select-panel {
+      position: relative !important;
+      top: auto !important;
+      left: auto !important;
+      width: 100% !important;
+      min-width: 0;
+      max-width: 100%;
+      max-height: 76vh !important;
+      border-radius: 18px 18px 0 0;
+      border-bottom: none;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.28);
+      padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+      animation: csSheetSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes csSheetSlideUp {
+      from { opacity: 0.6; transform: translateY(36px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .custom-select-handle {
+      display: block;
+    }
+    .custom-select-header {
+      padding: 8px 16px 11px;
+      background: var(--surface);
+    }
+    .custom-select-title {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .custom-select-close {
+      width: 30px;
+      height: 30px;
+      font-size: 0.84rem;
+    }
+    .custom-select-list {
+      padding: 8px 10px 12px;
+      gap: 3px;
+    }
+    .custom-select-option {
+      min-height: 44px;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      border-radius: 10px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -2666,7 +2971,7 @@
       <div class="stat-box">
         <div class="stat-label">Part 5 速度 / Part 6・7 WPM</div>
         <div class="stat-val" id="dashP5Speed">- 秒</div>
-        <div class="stat-sub" id="dashWpmSub">目標: P5 25秒以内 ・ 長文 150+ WPM</div>
+        <div class="stat-sub" id="dashWpmSub">目標: P5 20秒以内 ・ 長文 150+ WPM</div>
       </div>
       <div class="stat-box">
         <div class="stat-label">バンク蓄積 / 要復習</div>
@@ -2891,6 +3196,18 @@
   </div>
 </div>
 
+<!-- カスタム選択シート / ドロップダウン -->
+<div class="modal-backdrop custom-select-backdrop" id="customSelectBackdrop" role="dialog" aria-modal="true" aria-labelledby="customSelectTitle">
+  <div class="custom-select-panel" id="customSelectPanel">
+    <div class="custom-select-handle" aria-hidden="true"></div>
+    <div class="custom-select-header">
+      <div class="custom-select-title" id="customSelectTitle">選択してください</div>
+      <button type="button" class="custom-select-close" id="btnCloseCustomSelect" aria-label="閉じる">✕</button>
+    </div>
+    <div class="custom-select-list" id="customSelectList" role="listbox"></div>
+  </div>
+</div>
+
 <!-- 確認モーダル -->
 <div class="modal-backdrop" id="confirmModal" style="z-index:var(--z-confirm);">
   <div class="modal" style="max-width:400px;">
@@ -2939,10 +3256,10 @@
   };
 
   const PART_TARGET_TIME = {
-    part1: 15,
-    part2: 15,
-    part3: 25,
-    part4: 25,
+    part1: 5,
+    part2: 5,
+    part3: 8,
+    part4: 8,
     part5: 20,
     part6: 30,
     part7: 55
@@ -3607,15 +3924,28 @@
   function pickVoice(locale, speakerIndex = 0) {
     if (!('speechSynthesis' in window)) return null;
     const voices = loadDfVoices();
-    const target = (locale || 'en-US').toLowerCase().replace('_', '-');
-    const exact = voices.filter(v => v.lang && v.lang.toLowerCase().replace('_', '-') === target);
-    if (exact.length > 0) return exact[Math.abs(speakerIndex) % exact.length];
+    if (!voices.length) return null;
+    const norm = (s) => String(s || '').toLowerCase().replace(/_/g, '-');
+    const target = norm(locale || 'en-US');
     // Region fallback: AU/UK share Commonwealth phonetic proximity, CA falls back to US
     const fallbackLocale = target === 'en-au' ? 'en-gb' : (target === 'en-ca' ? 'en-us' : 'en-us');
-    const fb = voices.filter(v => v.lang && v.lang.toLowerCase().replace('_', '-') === fallbackLocale);
-    if (fb.length > 0) return fb[Math.abs(speakerIndex) % fb.length];
-    const enAll = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
-    if (enAll.length > 0) return enAll[Math.abs(speakerIndex) % enAll.length];
+    const pickIdx = (arr) => arr[Math.abs(speakerIndex) % arr.length];
+
+    // 1. Prioritize local (offline) voices to prevent synthesis-failed / network errors
+    const exactLocal = voices.filter(v => v.localService === true && norm(v.lang) === target);
+    if (exactLocal.length > 0) return pickIdx(exactLocal);
+    const fbLocal = voices.filter(v => v.localService === true && norm(v.lang) === fallbackLocale);
+    if (fbLocal.length > 0) return pickIdx(fbLocal);
+    const enLocal = voices.filter(v => v.localService === true && norm(v.lang).startsWith('en'));
+    if (enLocal.length > 0) return pickIdx(enLocal);
+
+    // 2. Fallback to remote voices only if no local English voice is available
+    const exact = voices.filter(v => norm(v.lang) === target);
+    if (exact.length > 0) return pickIdx(exact);
+    const fb = voices.filter(v => norm(v.lang) === fallbackLocale);
+    if (fb.length > 0) return pickIdx(fb);
+    const enAll = voices.filter(v => norm(v.lang).startsWith('en'));
+    if (enAll.length > 0) return pickIdx(enAll);
     return null;
   }
 
@@ -3625,21 +3955,27 @@
   function speakUtteranceAsync(text, opts = {}) {
     return new Promise((resolve) => {
       const cleanText = String(text || '').replace(/_{2,}|\(\d+\)/g, ' blank ').trim();
-      if (!cleanText || !('speechSynthesis' in window)) { resolve(); return; }
+      if (!cleanText) { resolve({ ok: true }); return; }
+      if (!('speechSynthesis' in window)) {
+        resolve({ ok: false, error: 'not-supported', retried: false });
+        return;
+      }
       const synth = window.speechSynthesis;
       const mySeq = ++dfTtsSeq;
-      const rate = Math.max(0.5, Number(getLfPrefs().ttsRate || 1.0));
+      const rate = Math.max(0.5, Number(opts.rate || getLfPrefs().ttsRate || 1.0));
+      const locale = opts.locale || 'en-US';
       let settled = false;
       let startTimer = null;
       let fallbackTimer = null;
+      let hasRetried = false;
 
-      const finish = () => {
+      const finish = (result) => {
         if (settled) return;
         settled = true;
         if (startTimer) { clearTimeout(startTimer); startTimer = null; }
         if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
         if (dfActiveUtterance && dfActiveUtterance._seq === mySeq) dfActiveUtterance = null;
-        resolve();
+        resolve(result || { ok: true });
       };
 
       const wasBusy = synth.speaking || synth.pending || synth.paused;
@@ -3651,37 +3987,73 @@
       const startDelay = wasBusy ? 120 : 40;
       const estMs = Math.max(6000, Math.min(45000, Math.ceil((cleanText.length / 8) * 1000 / rate) + 4000));
 
-      startTimer = setTimeout(() => {
-        startTimer = null;
-        if (mySeq !== dfTtsSeq) { finish(); return; }
+      const runAttempt = (usePickedVoice) => {
+        if (settled) return;
+        if (mySeq !== dfTtsSeq) { finish({ ok: true, canceled: true }); return; }
+        if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+
         const u = new SpeechSynthesisUtterance(cleanText);
         u._seq = mySeq;
-        const locale = opts.locale || 'en-US';
         u.lang = locale;
         u.rate = rate;
         u.pitch = opts.pitch || 1.0;
-        const v = pickVoice(locale, opts.speakerIndex || 0);
-        if (v) u.voice = v;
+        const v = usePickedVoice ? pickVoice(locale, opts.speakerIndex || 0) : null;
+        u.voice = v || null;
         dfActiveUtterance = u;
-        u.onend = finish;
-        u.onerror = finish;
+
+        const scheduleRetryOrFail = (errCode) => {
+          if (settled) return;
+          if (mySeq !== dfTtsSeq) { finish({ ok: true, canceled: true }); return; }
+          if (!hasRetried && (usePickedVoice || errCode === 'synthesis-failed' || errCode === 'network')) {
+            hasRetried = true;
+            if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+            try { synth.cancel(); } catch {}
+            startTimer = setTimeout(() => {
+              startTimer = null;
+              runAttempt(false); // Retry once with browser default voice (u.voice = null)
+            }, 120);
+            return;
+          }
+          finish({ ok: false, error: errCode || 'synthesis-failed', retried: hasRetried });
+        };
+
+        u.onend = () => finish({ ok: true, retried: hasRetried });
+        u.onerror = (ev) => {
+          const errCode = ev?.error || 'synthesis-failed';
+          if (errCode === 'interrupted' || errCode === 'canceled') {
+            finish({ ok: true, canceled: true });
+            return;
+          }
+          scheduleRetryOrFail(errCode);
+        };
+
         fallbackTimer = setTimeout(() => {
           console.warn('[DrillFlow] TTS safety timeout triggered');
           try { synth.cancel(); } catch {}
-          finish();
+          finish({ ok: false, error: 'timeout', retried: hasRetried });
         }, estMs);
+
         try {
           synth.speak(u);
         } catch {
-          finish();
+          scheduleRetryOrFail('synthesis-failed');
         }
+      };
+
+      startTimer = setTimeout(() => {
+        startTimer = null;
+        runAttempt(true);
       }, startDelay);
     });
   }
 
   function speakEn(text, locale = 'en-US') {
     stopAllAudio();
-    speakUtteranceAsync(text, { locale });
+    speakUtteranceAsync(text, { locale }).then(res => {
+      if (res && !res.ok) {
+        showToast(`⚠️ 音声エラー（${res.error || 'synthesis-failed'}）— 端末のTTS設定を確認してください`);
+      }
+    });
   }
 
   function sleepMs(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -3851,7 +4223,7 @@
     }
     $('part34OptionsBox').style.display = (part === 'part3' || part === 'part4') ? 'block' : 'none';
     $('passageOptionsBox').style.display = (part === 'part6' || part === 'part7') ? 'block' : 'none';
-    if ($('p7FormatSelect')) $('p7FormatSelect').style.display = part === 'part7' ? 'block' : 'none';
+    if ($('p7FormatSelect')) { $('p7FormatSelect').style.display = part === 'part7' ? 'block' : 'none'; syncCustomSelect('p7FormatSelect'); }
   }
   document.querySelectorAll('#partPills .pill-btn').forEach(btn => btn.addEventListener('click', () => selectSetupPart(btn.dataset.part)));
   document.querySelectorAll('#levelPills .pill-btn').forEach(btn => {
@@ -4014,11 +4386,20 @@
     badge.style.display = 'inline-flex';
   }
 
+  function isQuestionOvertime(set, q) {
+    if (!q) return false;
+    const target = PART_TARGET_TIME[set?.part] || 20;
+    if (Number.isFinite(q.lastTimeSec) && q.lastTimeSec > 0) {
+      return q.lastTimeSec > target;
+    }
+    return !!q.isOvertime;
+  }
+
   function getQuick5MinBankCandidates() {
     const flat = flattenBankQuestions();
     const due = flat.filter(x => isSrsDue(x.q));
     const wrong = flat.filter(x => x.q.lastResult === 'wrong' && !due.includes(x));
-    const overtime = flat.filter(x => x.q.isOvertime && !due.includes(x) && !wrong.includes(x));
+    const overtime = flat.filter(x => isQuestionOvertime(x.set, x.q) && !due.includes(x) && !wrong.includes(x));
     return [...due, ...wrong, ...overtime];
   }
 
@@ -4043,7 +4424,7 @@
   $('btnAiRecommend').addEventListener('click', () => {
     const rec = getWeakestPartAndCat();
     selectSetupPart(rec.part);
-    if (rec.part === 'part5' && rec.cat) $('p5Category').value = rec.cat;
+    if (rec.part === 'part5' && rec.cat) { $('p5Category').value = rec.cat; syncCustomSelect('p5Category'); }
     showToast(`🤖 AIおすすめ: ${rec.reason}`);
     generateAndStartDrill();
   });
@@ -4444,12 +4825,14 @@ ${catInst}
       index: 0,
       answers: {},
       qTimes: {},
+      qTimerArmed: {},
+      audioCompletedSets: new Set(),
       graded: false,
       showP2Text: false,
       showP1Hint: true,
       showListenScript: false,
       totalStartTs: Date.now(),
-      qStartTs: Date.now(),
+      qStartTs: null,
       qaMap: {}
     };
 
@@ -4464,45 +4847,127 @@ ${catInst}
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function isQuestionTimerReady(s, idx) {
+    if (!s || !s.items[idx]) return true;
+    const item = s.items[idx];
+    const part = item.set.part;
+    if (!LISTENING_PARTS.includes(part)) return true;
+    if (s.qTimerArmed && s.qTimerArmed[idx]) return true;
+    if ((part === 'part3' || part === 'part4') && s.audioCompletedSets && s.audioCompletedSets.has(item.set.id)) return true;
+    return false;
+  }
+
+  function armCurrentQuestionTimer(markSetCompleted = false) {
+    const s = state.session;
+    if (!s || s.graded) return;
+    const idx = s.index;
+    const item = s.items[idx];
+    if (!item) return;
+    if (markSetCompleted && (item.set.part === 'part3' || item.set.part === 'part4') && s.audioCompletedSets) {
+      s.audioCompletedSets.add(item.set.id);
+    }
+    const isRevealed = s.graded || (s.mode === 'instant' && s.answers[idx] !== undefined);
+    if (!s.qTimerArmed[idx]) {
+      s.qTimerArmed[idx] = true;
+      if (!isRevealed) s.qStartTs = Date.now();
+    } else if (!isRevealed && s.qStartTs === null) {
+      s.qStartTs = Date.now();
+    }
+    updateTimerPillUI();
+  }
+
+  function updateTimerPillUI() {
+    const s = state.session;
+    const pill = $('qTimerPill');
+    if (!s || !pill) return;
+    if (s.isMock && s.mockLimitSec > 0) {
+      const spent = Math.floor((Date.now() - s.totalStartTs) / 1000);
+      const rem = Math.max(0, s.mockLimitSec - spent);
+      const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+      const ss = String(rem % 60).padStart(2, '0');
+      pill.textContent = `⏱ 残 ${mm}:${ss}`;
+      pill.classList.remove('waiting');
+      pill.classList.toggle('over', rem <= 60);
+      return;
+    }
+    const idx = s.index;
+    const curPart = s.items[idx]?.set?.part || 'part5';
+    const targetSec = PART_TARGET_TIME[curPart] || 20;
+    const isRevealed = s.graded || (s.mode === 'instant' && s.answers[idx] !== undefined);
+
+    if (!isRevealed && !isQuestionTimerReady(s, idx)) {
+      pill.textContent = `⏱ 音声待機中 / ${targetSec}s`;
+      pill.classList.add('waiting');
+      pill.classList.remove('over');
+      return;
+    }
+    pill.classList.remove('waiting');
+    const runningDelta = (!isRevealed && s.qStartTs !== null)
+      ? Math.floor((Date.now() - s.qStartTs) / 1000)
+      : 0;
+    const elapsed = runningDelta + (s.qTimes[idx] || 0);
+    const mm = String(Math.floor(elapsed / 60)).padStart(2, '0');
+    const ss = String(elapsed % 60).padStart(2, '0');
+    pill.textContent = `⏱ ${mm}:${ss} / ${targetSec}s`;
+    pill.classList.toggle('over', elapsed > targetSec);
+  }
+
   function startTimer() {
     stopTimer();
+    updateTimerPillUI();
     state.timerInterval = setInterval(() => {
       if (!state.session || state.session.graded) return;
-      const pill = $('qTimerPill');
       if (state.session.isMock && state.session.mockLimitSec > 0) {
+        updateTimerPillUI();
         const spent = Math.floor((Date.now() - state.session.totalStartTs) / 1000);
-        const rem = Math.max(0, state.session.mockLimitSec - spent);
-        const mm = String(Math.floor(rem / 60)).padStart(2, '0');
-        const ss = String(rem % 60).padStart(2, '0');
-        pill.textContent = `⏱ 残 ${mm}:${ss}`;
-        pill.classList.toggle('over', rem <= 60);
-        if (rem <= 0) {
+        if (state.session.mockLimitSec - spent <= 0) {
           showToast('⏰ 制限時間になりました！自動採点します');
           commitCurrentQTime();
           showSessionSummary();
         }
         return;
       }
-      const idx = state.session.index;
-      const elapsed = Math.floor((Date.now() - state.session.qStartTs) / 1000) + (state.session.qTimes[idx] || 0);
-      const curPart = state.session.items[idx]?.set?.part || 'part5';
-      const targetSec = PART_TARGET_TIME[curPart] || 25;
-      const mm = String(Math.floor(elapsed / 60)).padStart(2, '0');
-      const ss = String(elapsed % 60).padStart(2, '0');
-      pill.textContent = `⏱ ${mm}:${ss} / ${targetSec}s`;
-      pill.classList.toggle('over', elapsed > targetSec);
+      updateTimerPillUI();
     }, 500);
   }
   function stopTimer() { if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; } }
   function commitCurrentQTime() {
     if (!state.session || state.session.graded) return;
     const idx = state.session.index;
+    if (state.session.qStartTs === null) return;
     const delta = Math.max(1, Math.round((Date.now() - state.session.qStartTs) / 1000));
     state.session.qTimes[idx] = (state.session.qTimes[idx] || 0) + delta;
     state.session.qStartTs = Date.now();
   }
 
   // ===== Listening Playback (Part 1 / Part 2 / Part 3 / Part 4) =====
+  function showListeningTtsError(target, errCode) {
+    const code = errCode || 'synthesis-failed';
+    if (target === 'p2') {
+      const st = $('p2StatusLine');
+      if (st) {
+        st.classList.add('error');
+        st.textContent = `⚠️ 音声エラー（${code}）— 端末のTTS設定を確認するか「英文を表示」で解いてください`;
+      }
+      if ($('btnToggleP2Text')) $('btnToggleP2Text').classList.add('highlight-attention');
+      armCurrentQuestionTimer(false);
+    } else if (target === 'p34') {
+      const st = $('listenStatusLine');
+      if (st) {
+        st.classList.add('error');
+        st.textContent = `⚠️ 音声エラー（${code}）— 端末のTTS設定を確認するか「スクリプト表示」で解いてください`;
+      }
+      if ($('btnToggleListenScript')) $('btnToggleListenScript').classList.add('highlight-attention');
+      armCurrentQuestionTimer(true);
+    } else if (target === 'dict') {
+      const st = $('dictStatusLine');
+      if (st) {
+        st.classList.add('error');
+        st.textContent = `⚠️ 音声エラー（${code}）— 端末のTTS設定を確認してください`;
+      }
+    }
+  }
+
   async function playPart1Audio() {
     const s = state.session;
     if (!s) return;
@@ -4513,18 +4978,24 @@ ${catInst}
     const acc = resolveListeningAccent(pref, s.index);
     const locale = acc.locale;
     const letters = ['A', 'B', 'C', 'D'];
+    $('p2StatusLine').classList.remove('error');
+    if ($('btnToggleP2Text')) $('btnToggleP2Text').classList.remove('highlight-attention');
+
     for (let i = 0; i < (q.options || []).length; i++) {
       if (myId !== state.audioPlayId) return;
       $('p2StatusLine').textContent = `🔊 選択肢 (${letters[i]}) を読み上げ中...`;
-      await speakUtteranceAsync(`${letters[i]}.`, { locale, pitch: 1.0, speakerIndex: 0 });
+      const r1 = await speakUtteranceAsync(`${letters[i]}.`, { locale, pitch: 1.0, speakerIndex: 0 });
       if (myId !== state.audioPlayId) return;
+      if (r1 && !r1.ok) { showListeningTtsError('p2', r1.error); return; }
       await sleepMs(220);
-      await speakUtteranceAsync(q.options[i], { locale, pitch: 1.0, speakerIndex: 0 });
+      const r2 = await speakUtteranceAsync(q.options[i], { locale, pitch: 1.0, speakerIndex: 0 });
       if (myId !== state.audioPlayId) return;
+      if (r2 && !r2.ok) { showListeningTtsError('p2', r2.error); return; }
       await sleepMs(600);
     }
     if (myId === state.audioPlayId) {
       $('p2StatusLine').textContent = '✅ 再生完了 — 場面を最もよく表す描写 (A)〜(D) を選んでください';
+      armCurrentQuestionTimer(false);
     }
   }
 
@@ -4537,25 +5008,31 @@ ${catInst}
     const pref = set.accentPref || state.prefs.listeningAccent || 'random';
     const qLocale = resolveListeningAccent(pref, s.index * 2).locale;
     const aLocale = resolveListeningAccent(pref, s.index * 2 + 1).locale;
+    $('p2StatusLine').classList.remove('error');
+    if ($('btnToggleP2Text')) $('btnToggleP2Text').classList.remove('highlight-attention');
 
     $('p2StatusLine').textContent = '🔊 質問を読み上げ中...';
-    await speakUtteranceAsync(q.stem, { locale: qLocale, pitch: 1.0, speakerIndex: 0 });
+    const r0 = await speakUtteranceAsync(q.stem, { locale: qLocale, pitch: 1.0, speakerIndex: 0 });
     if (myId !== state.audioPlayId) return;
+    if (r0 && !r0.ok) { showListeningTtsError('p2', r0.error); return; }
     await sleepMs(650);
 
     const letters = ['A', 'B', 'C'];
     for (let i = 0; i < (q.options || []).length; i++) {
       if (myId !== state.audioPlayId) return;
       $('p2StatusLine').textContent = `🔊 選択肢 (${letters[i]}) を読み上げ中...`;
-      await speakUtteranceAsync(`${letters[i]}.`, { locale: aLocale, pitch: 1.05, speakerIndex: 1 });
+      const r1 = await speakUtteranceAsync(`${letters[i]}.`, { locale: aLocale, pitch: 1.05, speakerIndex: 1 });
       if (myId !== state.audioPlayId) return;
+      if (r1 && !r1.ok) { showListeningTtsError('p2', r1.error); return; }
       await sleepMs(220);
-      await speakUtteranceAsync(q.options[i], { locale: aLocale, pitch: 1.05, speakerIndex: 1 });
+      const r2 = await speakUtteranceAsync(q.options[i], { locale: aLocale, pitch: 1.05, speakerIndex: 1 });
       if (myId !== state.audioPlayId) return;
+      if (r2 && !r2.ok) { showListeningTtsError('p2', r2.error); return; }
       await sleepMs(550);
     }
     if (myId === state.audioPlayId) {
       $('p2StatusLine').textContent = '✅ 再生完了 — 最も適切な応答 (A)〜(C) を選んでください';
+      armCurrentQuestionTimer(false);
     }
   }
 
@@ -4575,6 +5052,8 @@ ${catInst}
       const sp = l.speaker || 'Speaker';
       if (!speakerOrder.includes(sp)) speakerOrder.push(sp);
     });
+    $('listenStatusLine').classList.remove('error');
+    if ($('btnToggleListenScript')) $('btnToggleListenScript').classList.remove('highlight-attention');
 
     for (let i = 0; i < script.length; i++) {
       if (myId !== state.audioPlayId) return;
@@ -4590,13 +5069,19 @@ ${catInst}
       rows.forEach((r, rIdx) => r.classList.toggle('speaking', rIdx === i));
       if (rows[i] && s.showListenScript) rows[i].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
-      await speakUtteranceAsync(line.text, { locale, pitch, speakerIndex: spkIdx });
+      const r = await speakUtteranceAsync(line.text, { locale, pitch, speakerIndex: spkIdx });
       if (myId !== state.audioPlayId) return;
+      if (r && !r.ok) {
+        rows.forEach(row => row.classList.remove('speaking'));
+        showListeningTtsError('p34', r.error);
+        return;
+      }
       await sleepMs(400);
     }
     if (myId === state.audioPlayId) {
       rows.forEach(r => r.classList.remove('speaking'));
       $('listenStatusLine').textContent = '✅ 再生完了 — 右側の設問に解答してください';
+      armCurrentQuestionTimer(true);
     }
   }
 
@@ -4611,7 +5096,12 @@ ${catInst}
     state.session.showP1Hint = !state.session.showP1Hint;
     renderCurrentQuestion();
   });
-  $('btnStopP2').addEventListener('click', () => { stopAllAudio(); $('p2StatusLine').textContent = '⏹ 停止しました'; });
+  $('btnStopP2').addEventListener('click', () => {
+    stopAllAudio();
+    $('p2StatusLine').classList.remove('error');
+    $('p2StatusLine').textContent = '⏹ 停止しました — 解答タイマーを開始しました';
+    armCurrentQuestionTimer(false);
+  });
   function startPreReadingCountdown(seconds) {
     if (!state.session) return;
     stopAllAudio();
@@ -4653,19 +5143,32 @@ ${catInst}
   }
 
   $('btnPlayListenSet').addEventListener('click', playPart34Audio);
-  $('btnStopListenSet').addEventListener('click', () => { stopAllAudio(); $('listenStatusLine').textContent = '⏹ 停止しました'; });
+  $('btnStopListenSet').addEventListener('click', () => {
+    stopAllAudio();
+    $('listenStatusLine').classList.remove('error');
+    $('listenStatusLine').textContent = '⏹ 停止しました — 解答タイマーを開始しました';
+    armCurrentQuestionTimer(true);
+  });
   $('btnPreRead15').addEventListener('click', () => startPreReadingCountdown(15));
   $('btnPreRead20').addEventListener('click', () => startPreReadingCountdown(20));
 
   $('btnToggleP2Text').addEventListener('click', () => {
     if (!state.session) return;
     state.session.showP2Text = !state.session.showP2Text;
+    if (state.session.showP2Text) {
+      $('btnToggleP2Text').classList.remove('highlight-attention');
+      armCurrentQuestionTimer(false);
+    }
     renderCurrentQuestion();
   });
 
   $('btnToggleListenScript').addEventListener('click', () => {
     if (!state.session) return;
     state.session.showListenScript = !state.session.showListenScript;
+    if (state.session.showListenScript) {
+      $('btnToggleListenScript').classList.remove('highlight-attention');
+      armCurrentQuestionTimer(true);
+    }
     renderPassageOrListeningPane();
   });
 
@@ -4871,7 +5374,18 @@ ${catInst}
     if (!s) return;
     const idx = s.index;
     const { set, q } = s.items[idx];
-    s.qStartTs = Date.now();
+    const _isRevInit = s.graded || (s.mode === 'instant' && s.answers[idx] !== undefined);
+    if (!_isRevInit && isQuestionTimerReady(s, idx)) {
+      s.qTimerArmed[idx] = true;
+      s.qStartTs = Date.now();
+    } else {
+      s.qStartTs = null;
+    }
+    if ($('p2StatusLine')) $('p2StatusLine').classList.remove('error');
+    if ($('listenStatusLine')) $('listenStatusLine').classList.remove('error');
+    if ($('btnToggleP2Text')) $('btnToggleP2Text').classList.remove('highlight-attention');
+    if ($('btnToggleListenScript')) $('btnToggleListenScript').classList.remove('highlight-attention');
+    updateTimerPillUI();
 
     $('drillProgressText').textContent = `${idx + 1} / ${s.items.length}`;
     const answeredCount = Object.keys(s.answers).length;
@@ -5816,7 +6330,7 @@ ${transcript}
     return flat.filter(({ set, q }) => {
       if (state.bankFilter === 'srs_due' && !isSrsDue(q)) return false;
       if (state.bankFilter === 'wrong' && q.lastResult !== 'wrong') return false;
-      if (state.bankFilter === 'overtime' && !q.isOvertime) return false;
+      if (state.bankFilter === 'overtime' && !isQuestionOvertime(set, q)) return false;
       if (state.bankFilter === 'bookmarked' && !q.bookmarked) return false;
       if (Object.keys(PART_LABELS).includes(state.bankFilter) && set.part !== state.bankFilter) return false;
       if (qStr) {
@@ -5986,7 +6500,7 @@ ${transcript}
 
     renderScoreChart();
 
-    const overtimeCorrectCnt = state.attempts.filter(a => a.correct && (a.isOvertime || (Number(a.timeSec || 0) > (PART_TARGET_TIME[a.part] || 25)))).length;
+    const overtimeCorrectCnt = state.attempts.filter(a => a.correct && (Number(a.timeSec || 0) > (PART_TARGET_TIME[a.part] || 20))).length;
     if ($('dashOvertimeCorrectSummary')) {
       $('dashOvertimeCorrectSummary').textContent = overtimeCorrectCnt > 0
         ? `⏱️ 正解だが時間超過（スピード要強化）: ${overtimeCorrectCnt}件`
@@ -6097,7 +6611,7 @@ ${transcript}
   $('btnTrainWeakest').addEventListener('click', () => {
     const rec = getWeakestPartAndCat();
     selectSetupPart(rec.part);
-    if (rec.part === 'part5' && rec.cat) $('p5Category').value = rec.cat;
+    if (rec.part === 'part5' && rec.cat) { $('p5Category').value = rec.cat; syncCustomSelect('p5Category'); }
     switchView('drill');
     generateAndStartDrill();
   });
@@ -6137,6 +6651,9 @@ ${transcript}
     $('customModelGroup').style.display = savedModel === 'custom' ? 'block' : 'none';
     $('targetScoreSelect').value = String(state.prefs.targetScore || 700);
     if ($('settingsListeningAccent')) $('settingsListeningAccent').value = state.prefs.listeningAccent || 'random';
+    syncCustomSelect('modelSelect');
+    syncCustomSelect('targetScoreSelect');
+    syncCustomSelect('settingsListeningAccent');
     $('lingoFlowUrlInput').value = state.prefs.lingoFlowUrl || '../LingoFlow/';
 
     const dict = loadJson(LF_KEYS.DICT, []);
@@ -6162,9 +6679,9 @@ ${transcript}
     state.prefs.targetScore = Number($('targetScoreSelect').value || 700);
     if ($('settingsListeningAccent')) {
       state.prefs.listeningAccent = $('settingsListeningAccent').value || 'random';
-      if ($('listenAccent')) $('listenAccent').value = state.prefs.listeningAccent;
-      if ($('p34Accent')) $('p34Accent').value = state.prefs.listeningAccent;
-      if ($('dictAccent')) $('dictAccent').value = state.prefs.listeningAccent;
+      if ($('listenAccent')) { $('listenAccent').value = state.prefs.listeningAccent; syncCustomSelect('listenAccent'); }
+      if ($('p34Accent')) { $('p34Accent').value = state.prefs.listeningAccent; syncCustomSelect('p34Accent'); }
+      if ($('dictAccent')) { $('dictAccent').value = state.prefs.listeningAccent; syncCustomSelect('dictAccent'); }
     }
     state.prefs.lingoFlowUrl = sanitizeAppUrl($('lingoFlowUrlInput').value.trim(), '../LingoFlow/');
     saveDfPrefs();
@@ -6444,6 +6961,7 @@ ${transcript}
     if (!sel) return;
     const opts = INST_GRAMMAR_OPTIONS[mode] || INST_GRAMMAR_OPTIONS.single;
     sel.innerHTML = opts.map(o => `<option value="${o.value}">${escapeHtml(o.label)}</option>`).join('');
+    syncCustomSelect(sel);
     document.querySelectorAll('#instGrammarModePills .pill-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.gmode === mode);
     });
@@ -6812,15 +7330,12 @@ ${transcript}
   });
   $('btnInstDictSlow').addEventListener('click', () => {
     const target = state.instant.currentTargetEn;
-    if (!target || !('speechSynthesis' in window)) return;
+    if (!target) return;
     stopAllAudio();
     const acc = resolveListeningAccent(state.prefs.listeningAccent || 'random', state.instant.index || 0);
-    const u = new SpeechSynthesisUtterance(target);
-    u.lang = acc.locale;
-    u.rate = 0.75;
-    const v = pickVoice(acc.locale, 0);
-    if (v) u.voice = v;
-    window.speechSynthesis.speak(u);
+    speakUtteranceAsync(target, { locale: acc.locale, rate: 0.75, speakerIndex: 0 }).then(res => {
+      if (res && !res.ok) showToast(`⚠️ 音声エラー（${res.error || 'synthesis-failed'}）`);
+    });
   });
   $('btnInstDictStop').addEventListener('click', stopAllAudio);
 
@@ -7140,6 +7655,7 @@ ${transcript}
     stopAllAudio();
     const myId = state.audioPlayId;
     const cards = Array.from($('dictLinesWrap').querySelectorAll('.dict-line-card'));
+    $('dictStatusLine').classList.remove('error');
     for (let i = 0; i < d.lines.length; i++) {
       if (myId !== state.audioPlayId) return;
       const line = d.lines[i];
@@ -7151,8 +7667,13 @@ ${transcript}
       $('dictStatusLine').textContent = withShadowPause
         ? `🗣️ シャドーイング (${i + 1}/${d.lines.length}): 音声のあとに続いて発声してください`
         : `🔊 再生中 (${i + 1}/${d.lines.length}): ${line.speaker}`;
-      await speakUtteranceAsync(line.text, { locale: loc, pitch: isF ? 1.15 : 0.92, speakerIndex: isF ? 1 : 0 });
+      const r = await speakUtteranceAsync(line.text, { locale: loc, pitch: isF ? 1.15 : 0.92, speakerIndex: isF ? 1 : 0 });
       if (myId !== state.audioPlayId) return;
+      if (r && !r.ok) {
+        cards.forEach(c => c.classList.remove('speaking'));
+        showListeningTtsError('dict', r.error);
+        return;
+      }
       await sleepMs(withShadowPause ? Math.min(3500, Math.max(1500, line.text.length * 45)) : 500);
     }
     if (myId === state.audioPlayId) {
@@ -7242,10 +7763,10 @@ ${transcript}
     state.setup.level = Number(state.prefs.targetScore || 700);
     document.querySelectorAll('#levelPills .pill-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.level) === state.setup.level));
     const acc = state.prefs.listeningAccent || 'random';
-    if ($('listenAccent')) $('listenAccent').value = acc;
-    if ($('p34Accent')) $('p34Accent').value = acc;
-    if ($('dictAccent')) $('dictAccent').value = acc;
-    if ($('settingsListeningAccent')) $('settingsListeningAccent').value = acc;
+    if ($('listenAccent')) { $('listenAccent').value = acc; syncCustomSelect('listenAccent'); }
+    if ($('p34Accent')) { $('p34Accent').value = acc; syncCustomSelect('p34Accent'); }
+    if ($('dictAccent')) { $('dictAccent').value = acc; syncCustomSelect('dictAccent'); }
+    if ($('settingsListeningAccent')) { $('settingsListeningAccent').value = acc; syncCustomSelect('settingsListeningAccent'); }
   }
 
   function buildDfSyncPayload() {
@@ -7479,6 +8000,11 @@ ${transcript}
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if ($('customSelectBackdrop')?.classList.contains('show')) {
+      e.preventDefault();
+      closeCustomSelect(true);
+      return;
+    }
     if ($('confirmModal')?.classList.contains('show')) return;
     ['settingsModal', 'syncModal'].forEach(mid => {
       const el = $(mid);
@@ -7916,16 +8442,324 @@ ${vocabHint}
       state.prefs.listeningAccent = e.target.value || 'random';
       saveDfPrefs();
       ['listenAccent', 'p34Accent', 'dictAccent'].forEach(otherId => {
-        if ($(otherId) && $(otherId) !== sel) $(otherId).value = state.prefs.listeningAccent;
+        if ($(otherId) && $(otherId) !== sel) {
+          $(otherId).value = state.prefs.listeningAccent;
+          syncCustomSelect(otherId);
+        }
       });
     });
   });
+
+  // ===== Custom Select UI (OS-native <select> Replacement) =====
+  const CUSTOM_SELECT_TITLES = {
+    p5Category: 'Part 5 重点テーマ',
+    p5Count: 'Part 5 問題数',
+    p2Count: 'Part 1・2 問題数',
+    listenAccent: 'Part 1・2 音声アクセント',
+    p34Scene: 'Part 3・4 リスニング場面',
+    p34Accent: 'Part 3・4 音声アクセント',
+    passageGenre: 'Part 6・7 文書ジャンル',
+    p7FormatSelect: 'Part 7 文書形式',
+    mockSizeSelect: 'ミニ模試サイズ',
+    rpAccent: 'ロールプレイ音声アクセント',
+    instLevel: '瞬間英作文 難易度',
+    instCount: '瞬間英作文 問題数',
+    instGrammar: '瞬間英作文 文法カテゴリ',
+    instTheme: '瞬間英作文 シーン・テーマ',
+    dictTopic: 'ディクテーション 会話トピック',
+    dictLevel: 'ディクテーション レベル',
+    dictAccent: 'ディクテーション 音声アクセント',
+    modelSelect: '使用モデル',
+    targetScoreSelect: '目標 TOEIC スコア',
+    settingsListeningAccent: 'リスニング標準アクセント'
+  };
+
+  const CUSTOM_SELECT_CHEVRON_SVG = '<svg class="custom-select-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 7.75L10 12.25L14.5 7.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const customSelectMap = new WeakMap();
+  let activeCustomSelect = null;
+
+  function resolveSelectEl(target) {
+    if (!target) return null;
+    return typeof target === 'string' ? $(target) : target;
+  }
+
+  function getCustomSelectTitle(selectEl) {
+    if (!selectEl) return '選択してください';
+    if (selectEl.dataset && selectEl.dataset.selectTitle) return selectEl.dataset.selectTitle;
+    if (selectEl.id && CUSTOM_SELECT_TITLES[selectEl.id]) return CUSTOM_SELECT_TITLES[selectEl.id];
+    if (selectEl.id) {
+      const lbl = document.querySelector(`label[for="${selectEl.id}"]`);
+      if (lbl && lbl.textContent.trim()) return lbl.textContent.trim();
+    }
+    const fg = selectEl.closest('.form-group');
+    if (fg) {
+      const lbl = fg.querySelector('label');
+      if (lbl && lbl.textContent.trim()) return lbl.textContent.trim();
+    }
+    const sb = selectEl.closest('.setup-box');
+    if (sb) {
+      const lbl = sb.querySelector('.setup-label');
+      if (lbl && lbl.textContent.trim()) return lbl.textContent.trim();
+    }
+    return '選択してください';
+  }
+
+  function copySelectLayoutStyles(selectEl, triggerBtn) {
+    const props = ['flex', 'flexGrow', 'flexShrink', 'flexBasis', 'width', 'minWidth', 'maxWidth', 'fontSize', 'padding'];
+    props.forEach(prop => {
+      if (selectEl.style && selectEl.style[prop]) {
+        triggerBtn.style[prop] = selectEl.style[prop];
+      }
+    });
+  }
+
+  function renderCustomSelectOptions(selectEl) {
+    const listEl = $('customSelectList');
+    if (!listEl || !selectEl) return;
+    const currentVal = selectEl.value;
+    const parts = [];
+
+    const appendOption = (opt) => {
+      const val = opt.value;
+      const label = opt.textContent.trim();
+      const isSelected = val === currentVal;
+      const isDisabled = !!opt.disabled;
+      parts.push(
+        `<button type="button" class="custom-select-option${isSelected ? ' selected' : ''}" role="option" aria-selected="${isSelected ? 'true' : 'false'}" data-value="${escapeHtml(val)}"${isDisabled ? ' disabled' : ''}>` +
+          `<span class="custom-select-option-label">${escapeHtml(label)}</span>` +
+          `<span class="custom-select-check" aria-hidden="true">✓</span>` +
+        `</button>`
+      );
+    };
+
+    Array.from(selectEl.children).forEach(child => {
+      if (child.tagName === 'OPTGROUP') {
+        if (child.label) {
+          parts.push(`<div class="custom-select-group-label">${escapeHtml(child.label)}</div>`);
+        }
+        Array.from(child.children).forEach(opt => {
+          if (opt.tagName === 'OPTION') appendOption(opt);
+        });
+      } else if (child.tagName === 'OPTION') {
+        appendOption(child);
+      }
+    });
+
+    listEl.innerHTML = parts.join('');
+    listEl.querySelectorAll('.custom-select-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled || !activeCustomSelect) return;
+        const targetSelect = activeCustomSelect;
+        const newVal = btn.dataset.value;
+        const changed = targetSelect.value !== newVal;
+        targetSelect.value = newVal;
+        syncCustomSelect(targetSelect);
+        closeCustomSelect(true);
+        if (changed) {
+          targetSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+    });
+  }
+
+  function positionCustomSelectPanel(triggerBtn) {
+    const panel = $('customSelectPanel');
+    if (!panel || !triggerBtn) return;
+    if (window.innerWidth <= 640) {
+      panel.style.top = '';
+      panel.style.left = '';
+      panel.style.width = '';
+      panel.style.maxHeight = '';
+      return;
+    }
+    const rect = triggerBtn.getBoundingClientRect();
+    const margin = 12;
+    const panelWidth = Math.min(Math.max(rect.width, 220), Math.min(380, window.innerWidth - margin * 2));
+    const left = Math.max(margin, Math.min(rect.left, window.innerWidth - panelWidth - margin));
+    const spaceBelow = window.innerHeight - rect.bottom - margin;
+    const spaceAbove = rect.top - margin;
+    const openBelow = spaceBelow >= 200 || spaceBelow >= spaceAbove;
+    const maxH = Math.max(150, Math.min(360, (openBelow ? spaceBelow : spaceAbove) - 6));
+
+    panel.style.width = `${Math.round(panelWidth)}px`;
+    panel.style.left = `${Math.round(left)}px`;
+    panel.style.maxHeight = `${Math.round(maxH)}px`;
+
+    if (openBelow) {
+      panel.style.top = `${Math.round(rect.bottom + 6)}px`;
+    } else {
+      // Measure actual rendered height after setting maxHeight
+      const h = Math.min(panel.scrollHeight || maxH, maxH);
+      panel.style.top = `${Math.max(margin, Math.round(rect.top - h - 6))}px`;
+    }
+  }
+
+  function openCustomSelect(target) {
+    const selectEl = resolveSelectEl(target);
+    if (!selectEl || selectEl.disabled) return;
+    const entry = customSelectMap.get(selectEl);
+    if (!entry) return;
+
+    if (activeCustomSelect && activeCustomSelect !== selectEl) {
+      closeCustomSelect(false);
+    }
+
+    activeCustomSelect = selectEl;
+    const backdrop = $('customSelectBackdrop');
+    const titleEl = $('customSelectTitle');
+    if (!backdrop || !titleEl) return;
+
+    titleEl.textContent = getCustomSelectTitle(selectEl);
+    renderCustomSelectOptions(selectEl);
+
+    entry.trigger.setAttribute('aria-expanded', 'true');
+    backdrop.classList.add('show');
+    syncModalBodyLock();
+    positionCustomSelectPanel(entry.trigger);
+
+    requestAnimationFrame(() => {
+      const selectedBtn = $('customSelectList')?.querySelector('.custom-select-option.selected');
+      if (selectedBtn) {
+        selectedBtn.scrollIntoView({ block: 'nearest' });
+        selectedBtn.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  function closeCustomSelect(restoreFocus = false) {
+    const backdrop = $('customSelectBackdrop');
+    const prevSelect = activeCustomSelect;
+    activeCustomSelect = null;
+    if (backdrop) backdrop.classList.remove('show');
+    syncModalBodyLock();
+    if (prevSelect) {
+      const entry = customSelectMap.get(prevSelect);
+      if (entry && entry.trigger) {
+        entry.trigger.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) {
+          try { entry.trigger.focus({ preventScroll: true }); } catch {}
+        }
+      }
+    }
+  }
+
+  function syncCustomSelect(target) {
+    const selectEl = resolveSelectEl(target);
+    if (!selectEl) return;
+    const entry = customSelectMap.get(selectEl);
+    if (!entry) return;
+
+    const selectedOpt = selectEl.options && selectEl.selectedIndex >= 0
+      ? selectEl.options[selectEl.selectedIndex]
+      : null;
+    entry.textSpan.textContent = selectedOpt ? selectedOpt.textContent.trim() : '';
+    entry.trigger.disabled = !!selectEl.disabled;
+
+    const isHidden = selectEl.style.display === 'none' || !!selectEl.hidden;
+    entry.trigger.classList.toggle('custom-select-hidden', isHidden);
+
+    if (activeCustomSelect === selectEl && $('customSelectBackdrop')?.classList.contains('show')) {
+      renderCustomSelectOptions(selectEl);
+    }
+  }
+
+  function syncAllCustomSelects() {
+    document.querySelectorAll('select.custom-select-native').forEach(sel => syncCustomSelect(sel));
+  }
+
+  function enhanceSingleSelect(selectEl) {
+    if (!selectEl || customSelectMap.has(selectEl)) return;
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'custom-select-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    if (selectEl.id) {
+      trigger.dataset.forSelect = selectEl.id;
+      trigger.setAttribute('aria-label', getCustomSelectTitle(selectEl));
+    }
+
+    const textSpan = document.createElement('span');
+    textSpan.className = 'custom-select-trigger-text';
+    trigger.appendChild(textSpan);
+    trigger.insertAdjacentHTML('beforeend', CUSTOM_SELECT_CHEVRON_SVG);
+
+    copySelectLayoutStyles(selectEl, trigger);
+
+    selectEl.classList.add('custom-select-native');
+    selectEl.setAttribute('aria-hidden', 'true');
+    selectEl.tabIndex = -1;
+    selectEl.insertAdjacentElement('afterend', trigger);
+
+    trigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (activeCustomSelect === selectEl && $('customSelectBackdrop')?.classList.contains('show')) {
+        closeCustomSelect(true);
+      } else {
+        openCustomSelect(selectEl);
+      }
+    });
+
+    selectEl.addEventListener('change', () => syncCustomSelect(selectEl));
+
+    const observer = new MutationObserver(() => syncCustomSelect(selectEl));
+    observer.observe(selectEl, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style', 'disabled', 'hidden']
+    });
+
+    customSelectMap.set(selectEl, { trigger, textSpan, observer });
+    syncCustomSelect(selectEl);
+  }
+
+  let customSelectGlobalBound = false;
+  function initCustomSelects(root = document) {
+    if (!customSelectGlobalBound) {
+      customSelectGlobalBound = true;
+      const backdrop = $('customSelectBackdrop');
+      if (backdrop) {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeCustomSelect(true);
+        });
+      }
+      if ($('btnCloseCustomSelect')) {
+        $('btnCloseCustomSelect').addEventListener('click', () => closeCustomSelect(true));
+      }
+      const listEl = $('customSelectList');
+      if (listEl) {
+        listEl.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
+          const items = Array.from(listEl.querySelectorAll('.custom-select-option:not(:disabled)'));
+          if (!items.length) return;
+          e.preventDefault();
+          const idx = items.indexOf(document.activeElement);
+          let next = 0;
+          if (e.key === 'ArrowDown') next = idx < 0 ? 0 : (idx + 1) % items.length;
+          else if (e.key === 'ArrowUp') next = idx <= 0 ? items.length - 1 : idx - 1;
+          else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = items.length - 1;
+          items[next].focus();
+        });
+      }
+      window.addEventListener('resize', () => {
+        if (activeCustomSelect && $('customSelectBackdrop')?.classList.contains('show')) {
+          const entry = customSelectMap.get(activeCustomSelect);
+          if (entry) positionCustomSelectPanel(entry.trigger);
+        }
+      }, { passive: true });
+    }
+    root.querySelectorAll('select').forEach(sel => enhanceSingleSelect(sel));
+  }
 
   // ===== Init =====
   initTheme();
   updateTtsLabel();
   syncDfPrefsUI();
   populateInstGrammarSelect('single');
+  initCustomSelects();
   updateHomeSummary();
   renderRpHistory();
   updateDfSyncUI();
