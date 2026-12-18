@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DrillFlow — TOEIC対策＆日常英会話トレーニング</title>
 <style>
   :root {
@@ -25,6 +25,31 @@
     --warning-soft: #fffbeb;
     --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     --radius: 11px;
+    --z-header: 50;
+    --z-modal: 100;
+    --z-popup: 160;
+    --z-confirm: 220;
+    --z-abort: 260;
+    --z-toast: 300;
+  }
+  body.modal-open { overflow: hidden; }
+  .api-abort-bar {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    display: none; align-items: center; gap: 10px;
+    background: var(--surface); color: var(--text);
+    border: 1.5px solid var(--primary); border-radius: 99px;
+    padding: 7px 14px; font-size: 0.82rem; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+    z-index: var(--z-abort);
+  }
+  .api-abort-bar.show { display: inline-flex; }
+  .api-abort-btn {
+    border: 1px solid var(--danger); background: var(--danger-soft); color: var(--danger);
+    border-radius: 99px; padding: 3px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  }
+  .api-abort-btn:hover { background: var(--danger); color: #fff; }
+  @media (max-width: 768px) {
+    input[type="text"], input[type="password"], input[type="number"], textarea, select { font-size: 16px; }
   }
 
   [data-theme="dark"] {
@@ -64,7 +89,7 @@
     border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
-    z-index: 50;
+    z-index: var(--z-header);
     padding: 0 12px;
   }
   .header-inner {
@@ -931,7 +956,7 @@
   /* Floating Selection Popup */
   .selection-popup {
     position: fixed;
-    z-index: 160;
+    z-index: var(--z-popup);
     display: none;
     align-items: center;
     gap: 4px;
@@ -961,7 +986,7 @@
   /* Modal & Toast */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-    display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px;
+    display: none; align-items: center; justify-content: center; z-index: var(--z-modal); padding: 14px;
   }
   .modal-backdrop.show { display: flex; }
   .modal {
@@ -983,7 +1008,7 @@
     position: fixed; bottom: 18px; right: 18px; background: #1e293b; color: #fff;
     padding: 9px 14px; border-radius: 9px; font-size: 0.82rem; font-weight: 600;
     box-shadow: 0 6px 20px rgba(0,0,0,0.25); opacity: 0; transform: translateY(12px);
-    transition: all 0.25s; z-index: 200; pointer-events: none; max-width: 90vw;
+    transition: all 0.25s; z-index: var(--z-toast); pointer-events: none; max-width: 90vw;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
 
@@ -1338,7 +1363,78 @@
     gap: 4px;
   }
   .word-ok { color: var(--success); font-weight: 700; }
-  .word-miss { color: var(--danger); text-decoration: underline wavy var(--danger); font-weight: 700; }
+  .word-miss {
+    color: var(--danger);
+    background: var(--danger-soft, rgba(239, 68, 68, 0.12));
+    padding: 0 4px;
+    border-radius: 4px;
+    text-decoration: line-through;
+    font-weight: 700;
+  }
+  .word-extra {
+    color: var(--warning);
+    background: var(--warning-soft, rgba(245, 158, 11, 0.16));
+    padding: 0 4px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .lf-due-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-decoration: none;
+    background: var(--accent-soft, rgba(124, 58, 237, 0.12));
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    white-space: nowrap;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .lf-due-badge:hover {
+    background: var(--accent);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+  .quick5-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary-soft), var(--accent-soft, rgba(124, 58, 237, 0.1)));
+    border: 1px solid var(--primary);
+  }
+  .accent-tag {
+    display: inline-block;
+    font-size: 0.66rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 5px;
+    margin-left: 4px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--primary);
+    vertical-align: middle;
+  }
+  .myvocab-exp-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 11px;
+    margin: 8px 0;
+    border-radius: 9px;
+    background: var(--accent-soft, rgba(124, 58, 237, 0.1));
+    border: 1px solid var(--accent);
+    font-size: 0.82rem;
+  }
 
   /* ===== Phase 5 Enhancements: Part 1, Graphic Table, 3-Step Instant Flow ===== */
   .p1-scene-card {
@@ -1575,12 +1671,29 @@
   <!-- ==================== 1. TOEIC演習ビュー (Part 2〜7) ==================== -->
   <section id="view-drill" class="view-section active">
     <div id="setupPanel">
+      <!-- Phase 2 (C-3 & A-2): 今日の5分おまかせメニュー + LingoFlow My辞書復習バッジ -->
+      <div class="quick5-bar" id="quick5MinBar">
+        <div style="display:flex; flex-direction:column; gap:2px; min-width:0;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:0.9rem; color:var(--primary);">⚡ 今日の5分 おまかせメニュー</strong>
+            <a class="lf-due-badge" id="btnLfDueBadge" href="../LingoFlow/?tab=dictionary" target="_blank" rel="noopener" style="display:none;" title="LingoFlowのMy辞書タブを開く">📖 My辞書復習 0件</a>
+          </div>
+          <span id="quick5MinSub" style="font-size:0.76rem; color:var(--text-muted);">復習待ち・時間超過・弱点から最適な5問を自動ピックアップ</span>
+        </div>
+        <button class="btn-primary" id="btnQuick5MinSet" style="padding:7px 14px; font-size:0.82rem; white-space:nowrap;">⚡ 今日の5分セット</button>
+      </div>
+
       <div class="card">
         <div class="card-title">
           <span>🎯 TOEIC L&amp;R 実践トレーニング（Part 1〜7対応）</span>
-          <button class="btn-outline" id="btnAiRecommend" style="border-color:var(--accent); color:var(--accent); padding:5px 11px; font-size:0.78rem;">
-            🤖 AIおすすめ演習（弱点優先）
-          </button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-outline" id="btnStartMyVocabToeic" style="border-color:var(--primary); color:var(--primary); padding:5px 10px; font-size:0.78rem;" title="LingoFlowのMy辞書から復習対象語彙を抽出してPart 5風問題を出題">
+              📖 My辞書から出題
+            </button>
+            <button class="btn-outline" id="btnAiRecommend" style="border-color:var(--accent); color:var(--accent); padding:5px 11px; font-size:0.78rem;">
+              🤖 AIおすすめ演習（弱点優先）
+            </button>
+          </div>
         </div>
 
         <div class="setup-grid">
@@ -1637,9 +1750,11 @@
                 <option value="10">10問</option>
               </select>
               <select id="listenAccent" style="flex:1; min-width:120px;">
-                <option value="mix">US/UK ミックス</option>
+                <option value="random">ランダム（TOEIC本番仕様）</option>
                 <option value="en-US">アメリカ英語 (US)</option>
                 <option value="en-GB">イギリス英語 (UK)</option>
+                <option value="en-AU">オーストラリア英語 (AU)</option>
+                <option value="en-CA">カナダ英語 (CA)</option>
               </select>
             </div>
           </div>
@@ -1655,10 +1770,12 @@
                 <option value="announcement">空港・社内アナウンス・留守電</option>
                 <option value="event">イベント・ツアー・講演案内</option>
               </select>
-              <select id="p34Accent" style="width:110px;">
-                <option value="mix">US/UK混在</option>
-                <option value="en-US">US英語</option>
-                <option value="en-GB">UK英語</option>
+              <select id="p34Accent" style="width:135px;">
+                <option value="random">ランダム（本番仕様）</option>
+                <option value="en-US">US英語 (米)</option>
+                <option value="en-GB">UK英語 (英)</option>
+                <option value="en-AU">AU英語 (豪)</option>
+                <option value="en-CA">CA英語 (加)</option>
               </select>
             </div>
             <label style="display:inline-flex; align-items:center; gap:6px; margin-top:8px; font-size:0.79rem; font-weight:700; cursor:pointer; color:var(--text);">
@@ -2164,7 +2281,10 @@
             <input type="checkbox" id="chkInstThreeStep" checked>
             🔄 3ステップ実践フロー（①英作文 → ②ディクテーション → ③スピーキング確認）
           </label>
-          <button class="btn-accent" id="btnStartInstant">⚡ 瞬間英作文をスタート</button>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <button class="btn-outline" id="btnStartMyVocabInstant" style="border-color:var(--primary); color:var(--primary);" title="LingoFlowのMy辞書から復習対象語彙を抽出して瞬間英作文を出題">📖 My辞書から出題</button>
+            <button class="btn-accent" id="btnStartInstant">⚡ 瞬間英作文をスタート</button>
+          </div>
         </div>
       </div>
 
@@ -2304,10 +2424,12 @@
                 <option value="intermediate" selected>中級（自然な会話）</option>
                 <option value="advanced">上級（ネイティブ表現）</option>
               </select>
-              <select id="dictAccent" style="flex:0.85 1 0; min-width:0;">
-                <option value="mix">US/UK混在</option>
-                <option value="en-US">US英語</option>
-                <option value="en-GB">UK英語</option>
+              <select id="dictAccent" style="flex:0.95 1 0; min-width:0;">
+                <option value="random">ランダム（本番仕様）</option>
+                <option value="en-US">US英語 (米)</option>
+                <option value="en-GB">UK英語 (英)</option>
+                <option value="en-AU">AU英語 (豪)</option>
+                <option value="en-CA">CA英語 (加)</option>
               </select>
             </div>
           </div>
@@ -2366,6 +2488,7 @@
           <button class="pill-btn active" data-bfilter="all">すべて</button>
           <button class="pill-btn" data-bfilter="srs_due">⏰ 今日のSRS復習</button>
           <button class="pill-btn" data-bfilter="wrong">❌ 間違いのみ</button>
+          <button class="pill-btn" data-bfilter="overtime">⏱️ 時間超過</button>
           <button class="pill-btn" data-bfilter="bookmarked">🔖 保存</button>
           <button class="pill-btn" data-bfilter="part1">P1</button>
           <button class="pill-btn" data-bfilter="part2">P2</button>
@@ -2424,9 +2547,18 @@
 
     <div class="card">
       <div class="card-title">
-        <span>📊 パート別パフォーマンス（Part 1〜7）</span>
+        <span>📊 パート別パフォーマンス ＆ 時間配分（平均 vs 目標）</span>
+        <span style="font-size:0.75rem; font-weight:700; color:var(--warning);" id="dashOvertimeCorrectSummary"></span>
       </div>
       <div class="cat-bar-list" id="dashPartBars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🎧 リスニング／発話の取りこぼし傾向</span>
+        <span style="font-size:0.74rem; color:var(--text-muted);" id="dashWeakPatternSub">ディクテーション・発話チェックから自動集計</span>
+      </div>
+      <div class="cat-bar-list" id="dashWeakPatternBars"></div>
     </div>
 
     <div class="card">
@@ -2507,6 +2639,17 @@
     </div>
 
     <div class="form-group">
+      <label for="settingsListeningAccent">リスニング標準アクセント（Part 1〜4・シャドーイング）</label>
+      <select id="settingsListeningAccent">
+        <option value="random">ランダム（TOEIC本番仕様：米・英・豪・加）</option>
+        <option value="en-US">アメリカ英語 (US)</option>
+        <option value="en-GB">イギリス英語 (UK)</option>
+        <option value="en-AU">オーストラリア英語 (AU)</option>
+        <option value="en-CA">カナダ英語 (CA)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
       <label for="lingoFlowUrlInput">LingoFlow のURL（ヘッダーのリンク先）</label>
       <input type="text" id="lingoFlowUrlInput" placeholder="例: ../LingoFlow/">
     </div>
@@ -2527,6 +2670,7 @@
       </div>
       <div style="display:flex; gap:7px; flex-wrap:wrap;">
         <button class="btn-outline" id="btnExportDfJson">⬇ JSON書き出し</button>
+        <button class="btn-outline" id="btnExportBundleJson" style="border-color:var(--accent); color:var(--accent);" title="LingoFlowとDrillFlowの全データを1つのJSONにまとめて書き出し">📦 LingoFlow + DrillFlow 統合バックアップ書出</button>
         <label class="btn-outline" style="cursor:pointer;">
           ⬆ JSONから復元
           <input type="file" id="importDfJsonFile" accept=".json,application/json" style="display:none;">
@@ -2572,6 +2716,9 @@
         <input type="file" id="syncImportFile" accept="*/*" style="display:none;">
       </label>
     </div>
+    <div style="margin-bottom:10px;">
+      <button class="btn-outline" id="btnSyncExportBundle" style="width:100%; justify-content:center; padding:8px 10px; border-color:var(--accent); color:var(--accent); font-weight:700;">📦 LingoFlow + DrillFlow 統合バックアップ書出</button>
+    </div>
 
     <div id="syncRollbackArea" style="display:none; margin-bottom:10px;">
       <button class="mini-btn" id="btnSyncRollback" style="width:100%; justify-content:center; padding:6px 10px; color:var(--warning); border-color:var(--warning);">
@@ -2600,7 +2747,7 @@
 </div>
 
 <!-- 確認モーダル -->
-<div class="modal-backdrop" id="confirmModal" style="z-index:220;">
+<div class="modal-backdrop" id="confirmModal" style="z-index:var(--z-confirm);">
   <div class="modal" style="max-width:400px;">
     <div class="modal-header">
       <h3 style="font-size:0.98rem;">確認</h3>
@@ -2614,6 +2761,10 @@
   </div>
 </div>
 
+<div class="api-abort-bar" id="apiAbortBar" role="status" aria-live="polite">
+  <span>⏳ AI処理中...</span>
+  <button type="button" class="api-abort-btn" id="btnApiAbort">✕ 中止</button>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -2637,9 +2788,27 @@
     SCORE_HIST: 'df_score_history',
     CONV_HIST: 'df_conv_history',
     PREFS: 'df_prefs',
+    WEAK_PATTERNS: 'df_weak_patterns',
     SYNC_META: 'df_sync_meta',
     ROLLBACK: 'df_rollback_backup'
   };
+
+  const PART_TARGET_TIME = {
+    part1: 15,
+    part2: 15,
+    part3: 25,
+    part4: 25,
+    part5: 20,
+    part6: 30,
+    part7: 55
+  };
+
+  const TOEIC_ACCENTS = [
+    { locale: 'en-US', tag: 'US', label: 'アメリカ英語 (US)' },
+    { locale: 'en-GB', tag: 'UK', label: 'イギリス英語 (UK)' },
+    { locale: 'en-AU', tag: 'AU', label: 'オーストラリア英語 (AU)' },
+    { locale: 'en-CA', tag: 'CA', label: 'カナダ英語 (CA)' }
+  ];
 
   const LISTENING_PARTS = ['part1', 'part2', 'part3', 'part4'];
   const READING_PARTS = ['part5', 'part6', 'part7'];
@@ -2684,11 +2853,218 @@
     trap: '🪤 引っかけ・読み違い'
   };
 
-  function addDaysStr(days) {
-    const d = new Date();
-    d.setDate(d.getDate() + Number(days || 0));
-    return d.toISOString().slice(0, 10);
+  // === SHARED CORE ===
+  const GEMINI_SAFETY_SETTINGS = [
+    { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+    { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+    { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+    { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+    { category: 'HARM_CATEGORY_CIVIC_INTEGRITY', threshold: 'BLOCK_NONE' }
+  ];
+
+  function formatLocalDate(date = new Date()) {
+    const d = date instanceof Date ? date : new Date(date);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
   }
+
+  function todayStr() {
+    return formatLocalDate(new Date());
+  }
+
+  function addDaysStr(days, baseDate = new Date()) {
+    const d = new Date(baseDate.getTime());
+    d.setDate(d.getDate() + Number(days || 0));
+    return formatLocalDate(d);
+  }
+
+  function calcStreak(logOrCounts) {
+    const counts = (logOrCounts && typeof logOrCounts === 'object' && logOrCounts.dailyCounts)
+      ? logOrCounts.dailyCounts
+      : (logOrCounts || {});
+    const today = todayStr();
+    const yest = addDaysStr(-1);
+    const curDate = (counts[today] || 0) > 0 ? today : ((counts[yest] || 0) > 0 ? yest : null);
+    if (!curDate) return 0;
+    const parts = curDate.split('-').map(Number);
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    let streak = 0;
+    while (true) {
+      const k = formatLocalDate(d);
+      if ((counts[k] || 0) > 0) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function pruneStudyLog(dailyCounts, keepDays = 90) {
+    if (!dailyCounts || typeof dailyCounts !== 'object') return;
+    const keys = Object.keys(dailyCounts).sort();
+    if (keys.length > keepDays) {
+      keys.slice(0, keys.length - keepDays).forEach(k => delete dailyCounts[k]);
+    }
+  }
+
+  function safeStorageGet(key, fallback = null, parseJson = true) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null || raw === undefined || raw === '') return fallback;
+      if (!parseJson) return raw;
+      const parsed = JSON.parse(raw);
+      return parsed !== null && parsed !== undefined ? parsed : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function safeStorageSet(key, value, opts = {}) {
+    try {
+      const str = typeof value === 'string' ? value : JSON.stringify(value);
+      localStorage.setItem(key, str);
+      return true;
+    } catch (err) {
+      console.warn('[Storage] Write failed:', key, err);
+      if (!opts.silent && typeof showToast === 'function') {
+        const isQuota = err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014);
+        showToast(isQuota
+          ? '⚠️ 保存容量が不足しているため保存できませんでした。不要な履歴やキャッシュを削除してください。'
+          : '⚠️ データの保存に失敗しました（ストレージ設定を確認してください）。');
+      }
+      return false;
+    }
+  }
+
+  function safeStorageRemove(key) {
+    try { localStorage.removeItem(key); return true; } catch { return false; }
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeCssToken(val, fallback = 'default') {
+    const s = String(val || '').trim();
+    return /^[a-z0-9_-]+$/i.test(s) ? s : fallback;
+  }
+
+  function sanitizeAppUrl(url, fallback = '../LingoFlow/') {
+    const raw = String(url || '').trim();
+    if (!raw) return fallback;
+    if (/^\s*(javascript|data|vbscript):/i.test(raw)) return fallback;
+    try {
+      const resolved = new URL(raw, window.location.href);
+      if (['http:', 'https:', 'file:'].includes(resolved.protocol)) return raw;
+      return fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function extractBalancedJson(text) {
+    const startObj = text.indexOf('{');
+    const startArr = text.indexOf('[');
+    let start = -1;
+    if (startObj >= 0 && startArr >= 0) start = Math.min(startObj, startArr);
+    else start = Math.max(startObj, startArr);
+    if (start < 0) return null;
+
+    const openCh = text[start];
+    const closeCh = openCh === '{' ? '}' : ']';
+    let depth = 0;
+    let inStr = false;
+    let esc = false;
+
+    for (let i = start; i < text.length; i++) {
+      const ch = text[i];
+      if (inStr) {
+        if (esc) { esc = false; }
+        else if (ch === '\\') { esc = true; }
+        else if (ch === '"') { inStr = false; }
+      } else {
+        if (ch === '"') { inStr = true; }
+        else if (ch === openCh) { depth++; }
+        else if (ch === closeCh) {
+          depth--;
+          if (depth === 0) return text.slice(start, i + 1);
+        }
+      }
+    }
+    return null;
+  }
+
+  function tryJsonParseWithCleanup(candidate) {
+    if (!candidate) return null;
+    try { return JSON.parse(candidate); } catch {}
+    const cleaned = candidate
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+      .replace(/,\s*([}\]])/g, '$1');
+    try { return JSON.parse(cleaned); } catch {}
+    return null;
+  }
+
+  function parseGeminiJson(rawText) {
+    const raw = String(rawText || '').trim();
+    if (!raw) throw new Error('Empty AI response');
+
+    const direct = tryJsonParseWithCleanup(raw);
+    if (direct !== null) return direct;
+
+    const fenceRegex = /```(?:json)?\s*([\s\S]*?)```/gi;
+    let m;
+    while ((m = fenceRegex.exec(raw)) !== null) {
+      const parsed = tryJsonParseWithCleanup((m[1] || '').trim());
+      if (parsed !== null) return parsed;
+    }
+
+    const balanced = extractBalancedJson(raw);
+    const parsedBalanced = tryJsonParseWithCleanup(balanced);
+    if (parsedBalanced !== null) return parsedBalanced;
+
+    throw new Error('JSON parse failed');
+  }
+
+  const activeAbortControllers = new Set();
+  function updateAbortBarUI() {
+    const bar = document.getElementById('apiAbortBar');
+    if (bar) bar.classList.toggle('show', activeAbortControllers.size > 0);
+  }
+  function createManagedAbort(timeoutMs = 60000) {
+    const controller = new AbortController();
+    controller._abortReason = null;
+    activeAbortControllers.add(controller);
+    updateAbortBarUI();
+    const timer = setTimeout(() => {
+      controller._abortReason = 'timeout';
+      controller.abort();
+    }, timeoutMs);
+    const cleanup = () => {
+      clearTimeout(timer);
+      activeAbortControllers.delete(controller);
+      updateAbortBarUI();
+    };
+    return { controller, cleanup, timeoutMs };
+  }
+  function abortAllPendingRequests() {
+    activeAbortControllers.forEach(c => {
+      c._abortReason = 'user';
+      try { c.abort(); } catch {}
+    });
+    activeAbortControllers.clear();
+    updateAbortBarUI();
+  }
+  function syncModalBodyLock() {
+    document.body.classList.toggle('modal-open', !!document.querySelector('.modal-backdrop.show'));
+  }
+  // === END SHARED CORE ===
 
   function isSrsDue(q) {
     if (!q || !q.lastResult) return false;
@@ -2724,24 +3100,103 @@
     return { html: escapedHtml, found: false };
   }
 
-  function calcSpeechMatch(targetText, spokenText) {
+  const WEAK_ARTICLES = new Set(['a', 'an', 'the']);
+  const WEAK_PREPS = new Set(['in', 'on', 'at', 'to', 'for', 'with', 'of', 'by', 'from', 'about', 'into', 'over', 'after', 'under', 'through']);
+
+  function stemWordBasic(w) {
+    let s = String(w || '').toLowerCase().replace(/[^a-z]/g, '');
+    if (s.length <= 3) return s;
+    if (s.endsWith('ies') && s.length > 4) return s.slice(0, -3) + 'y';
+    if (s.endsWith('ied') && s.length > 4) return s.slice(0, -3) + 'y';
+    if (s.endsWith('ing') && s.length > 5) {
+      s = s.slice(0, -3);
+      if (s.length > 3 && s[s.length - 1] === s[s.length - 2]) s = s.slice(0, -1);
+      return s;
+    }
+    if (s.endsWith('ed') && s.length > 4) {
+      s = s.slice(0, -2);
+      if (s.length > 3 && s[s.length - 1] === s[s.length - 2]) s = s.slice(0, -1);
+      return s;
+    }
+    if (s.endsWith('es') && s.length > 4) return s.slice(0, -2);
+    if (s.endsWith('s') && !s.endsWith('ss') && s.length > 3) return s.slice(0, -1);
+    return s;
+  }
+
+  function classifyWeakWord(targetNorm, extraNormList = []) {
+    if (!targetNorm) return 'other';
+    if (WEAK_ARTICLES.has(targetNorm)) return 'article';
+    if (WEAK_PREPS.has(targetNorm)) return 'preposition';
+    const tStem = stemWordBasic(targetNorm);
+    if (tStem.length >= 3 && extraNormList.some(ex => ex && ex !== targetNorm && stemWordBasic(ex) === tStem)) {
+      return 'inflection';
+    }
+    return 'other';
+  }
+
+  function recordWeakPatterns(categories) {
+    if (!categories || typeof categories !== 'object') return;
+    const latest = safeStorageGet(DF_KEYS.WEAK_PATTERNS, { article: 0, preposition: 0, inflection: 0, other: 0 }, true);
+    const merged = {
+      article: Number(latest.article || 0) + Number(categories.article || 0),
+      preposition: Number(latest.preposition || 0) + Number(categories.preposition || 0),
+      inflection: Number(latest.inflection || 0) + Number(categories.inflection || 0),
+      other: Number(latest.other || 0) + Number(categories.other || 0)
+    };
+    state.weakPatterns = merged;
+    safeStorageSet(DF_KEYS.WEAK_PATTERNS, merged);
+  }
+
+  function calcSpeechMatch(targetText, spokenText, opts = {}) {
     const normWord = (w) => String(w || '').toLowerCase().replace(/[^a-z0-9']/g, '');
-    const targetRaw = String(targetText || '').trim().split(/\s+/).filter(Boolean);
-    const spokenSet = new Set(String(spokenText || '').trim().split(/\s+/).map(normWord).filter(Boolean));
-    let matched = 0;
-    let total = 0;
-    const tokensHtml = targetRaw.map(raw => {
-      const nw = normWord(raw);
-      if (!nw) return escapeHtml(raw);
-      total++;
-      if (spokenSet.has(nw)) {
-        matched++;
-        return `<span class="word-ok">${escapeHtml(raw)}</span>`;
+    const tRaw = String(targetText || '').trim().split(/\s+/).filter(Boolean);
+    const sRaw = String(spokenText || '').trim().split(/\s+/).filter(Boolean);
+    const tNorm = tRaw.map(normWord);
+    const sNorm = sRaw.map(normWord);
+    const m = tNorm.length, n = sNorm.length;
+
+    // Word-level LCS DP table
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = m - 1; i >= 0; i--) {
+      for (let j = n - 1; j >= 0; j--) {
+        if (tNorm[i] && tNorm[i] === sNorm[j]) dp[i][j] = dp[i + 1][j + 1] + 1;
+        else dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
       }
-      return `<span class="word-miss">${escapeHtml(raw)}</span>`;
-    }).join(' ');
+    }
+
+    const parts = [];
+    const missedWords = [];
+    const extraWords = [];
+    let i = 0, j = 0, matched = 0;
+    const total = tNorm.filter(Boolean).length;
+
+    while (i < m || j < n) {
+      if (i < m && j < n && tNorm[i] && tNorm[i] === sNorm[j]) {
+        matched++;
+        parts.push(`<span class="word-ok">${escapeHtml(tRaw[i])}</span>`);
+        i++; j++;
+      } else if (i < m && (j >= n || dp[i + 1][j] >= dp[i][j + 1])) {
+        if (tNorm[i]) missedWords.push(tNorm[i]);
+        parts.push(`<span class="word-miss" title="抜け・脱落">${escapeHtml(tRaw[i])}</span>`);
+        i++;
+      } else {
+        if (sNorm[j]) extraWords.push(sNorm[j]);
+        parts.push(`<span class="word-extra" title="置換・余分な語">${escapeHtml(sRaw[j])}</span>`);
+        j++;
+      }
+    }
+
+    const categories = { article: 0, preposition: 0, inflection: 0, other: 0 };
+    missedWords.forEach(w => {
+      const cat = classifyWeakWord(w, extraWords);
+      categories[cat] = (categories[cat] || 0) + 1;
+    });
+    if (opts.recordWeak !== false && missedWords.length > 0 && sRaw.length > 0) {
+      recordWeakPatterns(categories);
+    }
+
     const score = total > 0 ? Math.round((matched / total) * 100) : 0;
-    return { score, matched, total, tokensHtml };
+    return { score, matched, total, tokensHtml: parts.join(' '), missedWords, extraWords, categories };
   }
 
   const RP_SCENES = {
@@ -2752,15 +3207,8 @@
     office: { title: '💼 職場・同僚トーク', desc: 'Friendly international colleague at work having a casual chat before a meeting or coordinating a simple schedule.' }
   };
 
-  const todayStr = () => new Date().toISOString().slice(0, 10);
   const fmtNum = (n) => Number(n || 0).toLocaleString('ja-JP');
   const $ = (id) => document.getElementById(id);
-
-  function escapeHtml(str) {
-    return String(str ?? '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
 
   function showToast(msg) {
     const t = $('toast');
@@ -2780,21 +3228,24 @@
         $('btnConfirmOk').removeEventListener('click', onOk);
         $('btnConfirmCancel').removeEventListener('click', onCancel);
         $('btnConfirmCancelX').removeEventListener('click', onCancel);
+        modal.removeEventListener('click', onBackdrop);
+        document.removeEventListener('keydown', onKey);
         resolve(val);
       };
+      const onBackdrop = (ev) => { if (ev.target === modal) cleanup(false); };
+      const onKey = (ev) => { if (ev.key === 'Escape') cleanup(false); };
       const onOk = () => cleanup(true);
       const onCancel = () => cleanup(false);
       $('btnConfirmOk').addEventListener('click', onOk);
       $('btnConfirmCancel').addEventListener('click', onCancel);
       $('btnConfirmCancelX').addEventListener('click', onCancel);
+      modal.addEventListener('click', onBackdrop);
+      document.addEventListener('keydown', onKey);
     });
   }
 
   function loadJson(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch { return fallback; }
+    return safeStorageGet(key, fallback, true);
   }
 
   // ===== LingoFlow Shared Storage Helpers =====
@@ -2806,7 +3257,7 @@
   }
   function getLfPrefs() { return { ttsRate: 1.0, dailyGoal: 10, ...loadJson(LF_KEYS.PREFS, {}) }; }
   function saveLfPrefs(patch) {
-    localStorage.setItem(LF_KEYS.PREFS, JSON.stringify({ ...getLfPrefs(), ...patch }));
+    return safeStorageSet(LF_KEYS.PREFS, { ...getLfPrefs(), ...patch });
   }
 
   function recordSharedUsage(featureKey, usageMeta) {
@@ -2832,25 +3283,10 @@
     const cutoff = Date.now() - 60000;
     u.recentMinute = (u.recentMinute || []).filter(x => x.ts >= cutoff);
     u.recentMinute.push({ ts: Date.now(), inTok });
-    try { localStorage.setItem(LF_KEYS.USAGE, JSON.stringify(u)); } catch {}
+    safeStorageSet(LF_KEYS.USAGE, u, { silent: true });
   }
 
-  function calcStreak(dailyCounts) {
-    const counts = dailyCounts || {};
-    const t = todayStr();
-    const yDate = new Date(); yDate.setDate(yDate.getDate() - 1);
-    const y = yDate.toISOString().slice(0, 10);
-    let cur = counts[t] > 0 ? t : (counts[y] > 0 ? y : null);
-    if (!cur) return 0;
-    let streak = 0;
-    const d = new Date(cur + 'T00:00:00');
-    while (true) {
-      const k = d.toISOString().slice(0, 10);
-      if ((counts[k] || 0) > 0) { streak++; d.setDate(d.getDate() - 1); }
-      else break;
-    }
-    return streak;
-  }
+  // calcStreak defined in SHARED CORE
 
   function recordSharedStudy(amount = 1) {
     const log = loadJson(LF_KEYS.STUDY_LOG, { dailyCounts: {}, streak: 0, lastStudyDate: '' });
@@ -2858,8 +3294,9 @@
     const t = todayStr();
     log.dailyCounts[t] = (log.dailyCounts[t] || 0) + amount;
     log.lastStudyDate = t;
+    pruneStudyLog(log.dailyCounts, 90);
     log.streak = calcStreak(log.dailyCounts);
-    try { localStorage.setItem(LF_KEYS.STUDY_LOG, JSON.stringify(log)); } catch {}
+    safeStorageSet(LF_KEYS.STUDY_LOG, log, { silent: true });
   }
 
   function addToLingoFlowDict(entry) {
@@ -2885,12 +3322,12 @@
       mastered: false,
       createdAt: new Date().toISOString()
     });
-    try {
-      localStorage.setItem(LF_KEYS.DICT, JSON.stringify(dict));
-      const meta = loadJson(LF_KEYS.SYNC_META, {});
-      meta.lastUpdatedAt = new Date().toISOString();
-      localStorage.setItem(LF_KEYS.SYNC_META, JSON.stringify(meta));
-    } catch {}
+    if (!safeStorageSet(LF_KEYS.DICT, dict)) {
+      return false;
+    }
+    const meta = loadJson(LF_KEYS.SYNC_META, {});
+    meta.lastUpdatedAt = new Date().toISOString();
+    safeStorageSet(LF_KEYS.SYNC_META, meta, { silent: true });
     showToast(`⭐ 「${word}」をLingoFlowのMy辞書へ登録しました`);
     updateHomeSummary();
     return true;
@@ -2902,7 +3339,8 @@
     attempts: loadJson(DF_KEYS.ATTEMPTS, []),
     scoreHistory: loadJson(DF_KEYS.SCORE_HIST, []),
     convHistory: loadJson(DF_KEYS.CONV_HIST, []),
-    prefs: { targetScore: 700, lingoFlowUrl: '../LingoFlow/', ...loadJson(DF_KEYS.PREFS, {}) },
+    prefs: { targetScore: 700, lingoFlowUrl: '../LingoFlow/', listeningAccent: 'random', ...loadJson(DF_KEYS.PREFS, {}) },
+    weakPatterns: { article: 0, preposition: 0, inflection: 0, other: 0, ...loadJson(DF_KEYS.WEAK_PATTERNS, {}) },
     syncMeta: { lastExportedAt: null, lastImportedAt: null, lastUpdatedAt: null, ...loadJson(DF_KEYS.SYNC_META, {}) },
     instant: {
       items: [], index: 0, passed: 0, rec: null,
@@ -2928,25 +3366,25 @@
 
   function saveBank() {
     if (state.bank.length > 180) state.bank = state.bank.slice(0, 180);
-    try { localStorage.setItem(DF_KEYS.BANK, JSON.stringify(state.bank)); } catch {}
+    safeStorageSet(DF_KEYS.BANK, state.bank);
     markDfUpdated();
     updateBadges();
   }
   function saveAttempts() {
     if (state.attempts.length > 1200) state.attempts = state.attempts.slice(0, 1200);
-    try { localStorage.setItem(DF_KEYS.ATTEMPTS, JSON.stringify(state.attempts)); } catch {}
+    safeStorageSet(DF_KEYS.ATTEMPTS, state.attempts);
     markDfUpdated();
   }
   function saveScoreHistory() {
     if (state.scoreHistory.length > 40) state.scoreHistory = state.scoreHistory.slice(-40);
-    try { localStorage.setItem(DF_KEYS.SCORE_HIST, JSON.stringify(state.scoreHistory)); } catch {}
+    safeStorageSet(DF_KEYS.SCORE_HIST, state.scoreHistory);
   }
   function saveConvHistory() {
     if (state.convHistory.length > 20) state.convHistory = state.convHistory.slice(0, 20);
-    try { localStorage.setItem(DF_KEYS.CONV_HIST, JSON.stringify(state.convHistory)); } catch {}
+    safeStorageSet(DF_KEYS.CONV_HIST, state.convHistory);
   }
   function saveDfPrefs() {
-    try { localStorage.setItem(DF_KEYS.PREFS, JSON.stringify(state.prefs)); } catch {}
+    safeStorageSet(DF_KEYS.PREFS, state.prefs);
   }
 
   // ===== Theme & Speech Engine =====
@@ -2956,7 +3394,7 @@
   $('btnTheme').addEventListener('click', () => {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem(LF_KEYS.THEME, next);
+    safeStorageSet(LF_KEYS.THEME, next);
   });
 
   function updateTtsLabel() {
@@ -2994,30 +3432,105 @@
       .forEach(el => el.classList.remove('speaking', 'looping'));
   }
 
+  function resolveListeningAccent(pref, seedIndex = 0) {
+    const p = pref || state.prefs.listeningAccent || 'random';
+    if (p === 'random' || p === 'mix') {
+      return TOEIC_ACCENTS[Math.abs(Number(seedIndex) || 0) % TOEIC_ACCENTS.length];
+    }
+    const found = TOEIC_ACCENTS.find(a => a.locale.toLowerCase() === String(p).toLowerCase());
+    return found || TOEIC_ACCENTS[0];
+  }
+
+  let dfVoicesCache = [];
+  function loadDfVoices() {
+    if (!('speechSynthesis' in window)) return [];
+    try {
+      const list = window.speechSynthesis.getVoices() || [];
+      if (list.length > 0) dfVoicesCache = list;
+      return dfVoicesCache;
+    } catch {
+      return [];
+    }
+  }
+  if ('speechSynthesis' in window) {
+    loadDfVoices();
+    if ('onvoiceschanged' in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = loadDfVoices;
+    }
+  }
+
   function pickVoice(locale, speakerIndex = 0) {
     if (!('speechSynthesis' in window)) return null;
-    const voices = window.speechSynthesis.getVoices() || [];
-    const target = (locale || 'en-US').toLowerCase();
-    const exact = voices.filter(v => v.lang && v.lang.toLowerCase() === target);
-    if (exact.length > 0) return exact[speakerIndex % exact.length];
+    const voices = loadDfVoices();
+    const target = (locale || 'en-US').toLowerCase().replace('_', '-');
+    const exact = voices.filter(v => v.lang && v.lang.toLowerCase().replace('_', '-') === target);
+    if (exact.length > 0) return exact[Math.abs(speakerIndex) % exact.length];
+    // Region fallback: AU/UK share Commonwealth phonetic proximity, CA falls back to US
+    const fallbackLocale = target === 'en-au' ? 'en-gb' : (target === 'en-ca' ? 'en-us' : 'en-us');
+    const fb = voices.filter(v => v.lang && v.lang.toLowerCase().replace('_', '-') === fallbackLocale);
+    if (fb.length > 0) return fb[Math.abs(speakerIndex) % fb.length];
     const enAll = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
-    if (enAll.length > 0) return enAll[speakerIndex % enAll.length];
+    if (enAll.length > 0) return enAll[Math.abs(speakerIndex) % enAll.length];
     return null;
   }
 
+  let dfActiveUtterance = null;
+  let dfTtsSeq = 0;
+
   function speakUtteranceAsync(text, opts = {}) {
     return new Promise((resolve) => {
-      if (!text || !('speechSynthesis' in window)) { resolve(); return; }
-      const u = new SpeechSynthesisUtterance(String(text).replace(/_{2,}|\(\d+\)/g, ' blank '));
-      const locale = opts.locale || 'en-US';
-      u.lang = locale;
-      u.rate = Number(getLfPrefs().ttsRate || 1.0);
-      u.pitch = opts.pitch || 1.0;
-      const v = pickVoice(locale, opts.speakerIndex || 0);
-      if (v) u.voice = v;
-      u.onend = () => resolve();
-      u.onerror = () => resolve();
-      window.speechSynthesis.speak(u);
+      const cleanText = String(text || '').replace(/_{2,}|\(\d+\)/g, ' blank ').trim();
+      if (!cleanText || !('speechSynthesis' in window)) { resolve(); return; }
+      const synth = window.speechSynthesis;
+      const mySeq = ++dfTtsSeq;
+      const rate = Math.max(0.5, Number(getLfPrefs().ttsRate || 1.0));
+      let settled = false;
+      let startTimer = null;
+      let fallbackTimer = null;
+
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        if (startTimer) { clearTimeout(startTimer); startTimer = null; }
+        if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+        if (dfActiveUtterance && dfActiveUtterance._seq === mySeq) dfActiveUtterance = null;
+        resolve();
+      };
+
+      const wasBusy = synth.speaking || synth.pending || synth.paused;
+      if (wasBusy) {
+        try { synth.cancel(); } catch {}
+        if (synth.paused) { try { synth.resume(); } catch {} }
+      }
+
+      const startDelay = wasBusy ? 120 : 40;
+      const estMs = Math.max(6000, Math.min(45000, Math.ceil((cleanText.length / 8) * 1000 / rate) + 4000));
+
+      startTimer = setTimeout(() => {
+        startTimer = null;
+        if (mySeq !== dfTtsSeq) { finish(); return; }
+        const u = new SpeechSynthesisUtterance(cleanText);
+        u._seq = mySeq;
+        const locale = opts.locale || 'en-US';
+        u.lang = locale;
+        u.rate = rate;
+        u.pitch = opts.pitch || 1.0;
+        const v = pickVoice(locale, opts.speakerIndex || 0);
+        if (v) u.voice = v;
+        dfActiveUtterance = u;
+        u.onend = finish;
+        u.onerror = finish;
+        fallbackTimer = setTimeout(() => {
+          console.warn('[DrillFlow] TTS safety timeout triggered');
+          try { synth.cancel(); } catch {}
+          finish();
+        }, estMs);
+        try {
+          synth.speak(u);
+        } catch {
+          finish();
+        }
+      }, startDelay);
     });
   }
 
@@ -3029,62 +3542,139 @@
   function sleepMs(ms) { return new Promise(r => setTimeout(r, ms)); }
 
   // ===== Gemini API =====
-  async function callGemini(prompt, expectJson = true, featureKey = 'df_toeic') {
+  async function callGemini(prompt, expectJson = true, featureKey = 'df_toeic', opts = {}) {
     const apiKey = getApiKey();
     if (!apiKey) { openSettings(); throw new Error('先に設定画面から Gemini APIキー を登録してください。'); }
     const model = getActiveModel();
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.4,
-          ...(expectJson ? { responseMimeType: 'application/json' } : {})
+    const timeoutMs = Number(opts.timeoutMs || (featureKey === 'df_mock' ? 120000 : 60000));
+    const { controller, cleanup } = createManagedAbort(timeoutMs);
+
+    let res;
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          safetySettings: GEMINI_SAFETY_SETTINGS,
+          generationConfig: {
+            temperature: 0.4,
+            ...(expectJson ? { responseMimeType: 'application/json' } : {})
+          }
+        }),
+        signal: controller.signal
+      });
+    } catch (err) {
+      cleanup();
+      if (err && err.name === 'AbortError') {
+        if (controller._abortReason === 'timeout') {
+          throw new Error(`通信がタイムアウトしました（${Math.round(timeoutMs / 1000)}秒）。ネットワーク状況を確認して再試行してください。`);
         }
-      })
-    });
-    const data = await res.json().catch(() => ({}));
+        throw new Error('処理を中止しました。');
+      }
+      throw new Error(`通信エラー: ${err?.message || 'ネットワーク接続を確認してください。'}`);
+    }
+
+    let data;
+    try {
+      data = await res.json().catch(() => ({}));
+    } finally {
+      cleanup();
+    }
+
     if (!res.ok) {
       const msg = data?.error?.message || `HTTP ${res.status}`;
+      if (res.status === 400 || res.status === 403) throw new Error(`APIキーまたはリクエストエラー: ${msg}`);
+      if (res.status === 404) throw new Error(`モデル「${model}」が見つかりません。設定でモデルを変更してください。`);
       if (res.status === 429) throw new Error('利用上限（レート制限）に達しました。少し待ってから再試行してください。');
+      if (res.status >= 500) throw new Error(`Geminiサーバーエラー (${res.status}): 時間をおいて再試行してください。`);
       throw new Error(`APIエラー: ${msg}`);
     }
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+    const cand = data?.candidates?.[0];
+    const rawText = cand?.content?.parts?.map(p => p.text || '').join('') || '';
+    const blockReason = data?.promptFeedback?.blockReason || null;
+    const finishReason = cand?.finishReason || null;
+    if (blockReason || (finishReason && finishReason !== 'STOP' && finishReason !== 'MAX_TOKENS')) {
+      console.warn('[DrillFlow] Gemini response filtered/blocked:', { model, featureKey, blockReason, finishReason });
+      if (!rawText.trim()) {
+        throw new Error(`Geminiの安全フィルタにより出力が制限されました (${finishReason || blockReason})。条件を変えてお試しください。`);
+      }
+      showToast(`⚠️ 応答の一部が制限された可能性があります (${finishReason || blockReason})`);
+    }
     const usage = data?.usageMetadata || null;
     if (featureKey) recordSharedUsage(featureKey, usage);
     if (!expectJson) return { text: rawText, usage };
-    const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-    try { return { json: JSON.parse(cleaned), usage }; }
+    try { return { json: parseGeminiJson(rawText), usage }; }
     catch { throw new Error('AIの応答を解析できませんでした。もう一度お試しください。'); }
   }
 
-  async function callGeminiChat(systemText, messages, expectJson = false, featureKey = 'df_qa') {
+  async function callGeminiChat(systemText, messages, expectJson = false, featureKey = 'df_qa', opts = {}) {
     const apiKey = getApiKey();
-    if (!apiKey) { openSettings(); throw new Error('APIキーを設定してください。'); }
+    if (!apiKey) { openSettings(); throw new Error('先に設定画面から Gemini APIキー を登録してください。'); }
     const model = getActiveModel();
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const timeoutMs = Number(opts.timeoutMs || 60000);
     const contents = messages.map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }));
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemText }] },
-        contents,
-        generationConfig: {
-          temperature: 0.45,
-          ...(expectJson ? { responseMimeType: 'application/json' } : {})
+    const { controller, cleanup } = createManagedAbort(timeoutMs);
+
+    let res;
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemText }] },
+          contents,
+          safetySettings: GEMINI_SAFETY_SETTINGS,
+          generationConfig: {
+            temperature: 0.45,
+            ...(expectJson ? { responseMimeType: 'application/json' } : {})
+          }
+        }),
+        signal: controller.signal
+      });
+    } catch (err) {
+      cleanup();
+      if (err && err.name === 'AbortError') {
+        if (controller._abortReason === 'timeout') {
+          throw new Error(`通信がタイムアウトしました（${Math.round(timeoutMs / 1000)}秒）。ネットワーク状況を確認して再試行してください。`);
         }
-      })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    recordSharedUsage(featureKey, data?.usageMetadata || null);
+        throw new Error('処理を中止しました。');
+      }
+      throw new Error(`通信エラー: ${err?.message || 'ネットワーク接続を確認してください。'}`);
+    }
+
+    let data;
+    try {
+      data = await res.json().catch(() => ({}));
+    } finally {
+      cleanup();
+    }
+
+    if (!res.ok) {
+      const msg = data?.error?.message || `HTTP ${res.status}`;
+      if (res.status === 400 || res.status === 403) throw new Error(`APIキーまたはリクエストエラー: ${msg}`);
+      if (res.status === 404) throw new Error(`モデル「${model}」が見つかりません。設定でモデルを変更してください。`);
+      if (res.status === 429) throw new Error('利用上限（レート制限）に達しました。少し待ってから再試行してください。');
+      if (res.status >= 500) throw new Error(`Geminiサーバーエラー (${res.status}): 時間をおいて再試行してください。`);
+      throw new Error(`APIエラー: ${msg}`);
+    }
+
+    const cand = data?.candidates?.[0];
+    const rawText = cand?.content?.parts?.map(p => p.text || '').join('') || '';
+    const blockReason = data?.promptFeedback?.blockReason || null;
+    const finishReason = cand?.finishReason || null;
+    if (blockReason || (finishReason && finishReason !== 'STOP' && finishReason !== 'MAX_TOKENS')) {
+      console.warn('[DrillFlow] Gemini chat response filtered/blocked:', { model, featureKey, blockReason, finishReason });
+      if (!rawText.trim()) {
+        throw new Error(`Geminiの安全フィルタにより回答が制限されました (${finishReason || blockReason})。`);
+      }
+    }
+    if (featureKey) recordSharedUsage(featureKey, data?.usageMetadata || null);
     if (!expectJson) return rawText;
-    const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-    try { return JSON.parse(cleaned); }
+    try { return parseGeminiJson(rawText); }
     catch { throw new Error('会話応答のJSON解析に失敗しました。もう一度送信してください。'); }
   }
 
@@ -3239,23 +3829,11 @@
   function updateHomeSummary() {
     const hasKey = !!getApiKey();
     $('apiAlertDot').style.display = hasKey ? 'none' : 'block';
-    if ($('activeModelChip')) $('activeModelChip').textContent = `Model: ${getActiveModel().replace('gemini-', '')}`;
-    $('btnOpenLingoFlow').href = state.prefs.lingoFlowUrl || '../LingoFlow/';
+    $('btnOpenLingoFlow').href = sanitizeAppUrl(state.prefs.lingoFlowUrl, '../LingoFlow/');
 
     const dict = loadJson(LF_KEYS.DICT, []);
     const log = loadJson(LF_KEYS.STUDY_LOG, { dailyCounts: {} });
     const streak = calcStreak(log.dailyCounts);
-
-    const banner = $('lfSyncBanner');
-    if (banner && $('lfSyncBannerText')) {
-      if (hasKey) {
-        banner.classList.remove('warn');
-        $('lfSyncBannerText').textContent = `🔗 LingoFlow連携OK（APIキー・My辞書 ${dict.length}件・使用量・ストリークを共有中）`;
-      } else {
-        banner.classList.add('warn');
-        $('lfSyncBannerText').textContent = '⚠️ Gemini APIキーが未設定です。右上の「⚙️ 設定」から登録してください。';
-      }
-    }
 
     const { L, R, total } = getEstimatedScores();
     $('homeEstTotal').textContent = total !== null ? `${total} / 990` : '- / 990';
@@ -3270,6 +3848,50 @@
     $('homeStreakVal').textContent = `🔥 ${streak}日`;
     $('homeDictCount').textContent = `LingoFlow My辞書: ${dict.length}件`;
     updateBadges();
+    updateLfDueBadge(dict);
+    updateQuick5MinCard();
+  }
+
+  function updateLfDueBadge(dictList) {
+    const badge = $('btnLfDueBadge');
+    if (!badge) return;
+    const dict = Array.isArray(dictList) ? dictList : loadJson(LF_KEYS.DICT, []);
+    const today = todayStr();
+    const dueCnt = dict.filter(d => d && Number(d.srsLevel || 0) < 5 && (!d.nextReview || d.nextReview <= today)).length;
+    if (dueCnt <= 0) {
+      badge.style.display = 'none';
+      return;
+    }
+    const base = sanitizeAppUrl(state.prefs.lingoFlowUrl, '../LingoFlow/');
+    const sep = base.includes('?') ? '&' : '?';
+    badge.href = `${base}${sep}tab=dictionary`;
+    badge.textContent = `📖 My辞書復習 ${dueCnt}件`;
+    badge.style.display = 'inline-flex';
+  }
+
+  function getQuick5MinBankCandidates() {
+    const flat = flattenBankQuestions();
+    const due = flat.filter(x => isSrsDue(x.q));
+    const wrong = flat.filter(x => x.q.lastResult === 'wrong' && !due.includes(x));
+    const overtime = flat.filter(x => x.q.isOvertime && !due.includes(x) && !wrong.includes(x));
+    return [...due, ...wrong, ...overtime];
+  }
+
+  function updateQuick5MinCard() {
+    const btn = $('btnQuick5MinSet');
+    const sub = $('quick5MinSub');
+    if (!btn || !sub) return;
+    const cands = getQuick5MinBankCandidates();
+    if (cands.length >= 3) {
+      const cnt = Math.min(5, cands.length);
+      btn.textContent = `⚡ 今日の5分セット（0 tok・${cnt}問）`;
+      sub.textContent = `バンクの期限到来・間違い・時間超過から${cnt}問を即座に復習（API消費なし）`;
+    } else {
+      btn.textContent = '⚡ 今日の5分セット（AI生成あり）';
+      sub.textContent = cands.length > 0
+        ? `復習対象${cands.length}問＋不足分(${5 - cands.length}問)を弱点/My辞書から自動生成して5問セットを開始`
+        : '弱点パートまたはMy辞書未習得語彙から5問セットを自動生成して開始';
+    }
   }
 
   // ===== AI Recommend =====
@@ -3718,11 +4340,12 @@ ${catInst}
       }
       const idx = state.session.index;
       const elapsed = Math.floor((Date.now() - state.session.qStartTs) / 1000) + (state.session.qTimes[idx] || 0);
+      const curPart = state.session.items[idx]?.set?.part || 'part5';
+      const targetSec = PART_TARGET_TIME[curPart] || 25;
       const mm = String(Math.floor(elapsed / 60)).padStart(2, '0');
       const ss = String(elapsed % 60).padStart(2, '0');
-      pill.textContent = `⏱ ${mm}:${ss}`;
-      const limit = state.session.items[idx].set.part === 'part5' ? 25 : 60;
-      pill.classList.toggle('over', elapsed > limit);
+      pill.textContent = `⏱ ${mm}:${ss} / ${targetSec}s`;
+      pill.classList.toggle('over', elapsed > targetSec);
     }, 500);
   }
   function stopTimer() { if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; } }
@@ -3741,8 +4364,9 @@ ${catInst}
     const { set, q } = s.items[s.index];
     stopAllAudio();
     const myId = state.audioPlayId;
-    const pref = set.accentPref || 'mix';
-    const locale = pref === 'mix' ? (s.index % 2 === 0 ? 'en-US' : 'en-GB') : pref;
+    const pref = set.accentPref || state.prefs.listeningAccent || 'random';
+    const acc = resolveListeningAccent(pref, s.index);
+    const locale = acc.locale;
     const letters = ['A', 'B', 'C', 'D'];
     for (let i = 0; i < (q.options || []).length; i++) {
       if (myId !== state.audioPlayId) return;
@@ -3765,9 +4389,9 @@ ${catInst}
     const { set, q } = s.items[s.index];
     stopAllAudio();
     const myId = state.audioPlayId;
-    const pref = set.accentPref || 'mix';
-    const qLocale = pref === 'mix' ? (s.index % 2 === 0 ? 'en-US' : 'en-GB') : pref;
-    const aLocale = pref === 'mix' ? (s.index % 2 === 0 ? 'en-GB' : 'en-US') : pref;
+    const pref = set.accentPref || state.prefs.listeningAccent || 'random';
+    const qLocale = resolveListeningAccent(pref, s.index * 2).locale;
+    const aLocale = resolveListeningAccent(pref, s.index * 2 + 1).locale;
 
     $('p2StatusLine').textContent = '🔊 質問を読み上げ中...';
     await speakUtteranceAsync(q.stem, { locale: qLocale, pitch: 1.0, speakerIndex: 0 });
@@ -3799,18 +4423,25 @@ ${catInst}
 
     stopAllAudio();
     const myId = state.audioPlayId;
-    const pref = curSet.accentPref || 'mix';
+    const pref = curSet.accentPref || state.prefs.listeningAccent || 'random';
     const rows = Array.from($('listenScriptBox').querySelectorAll('.script-line'));
+    const speakerOrder = [];
+    script.forEach(l => {
+      const sp = l.speaker || 'Speaker';
+      if (!speakerOrder.includes(sp)) speakerOrder.push(sp);
+    });
 
     for (let i = 0; i < script.length; i++) {
       if (myId !== state.audioPlayId) return;
       const line = script[i];
       const isFemale = String(line.gender || '').toUpperCase() === 'F' || /woman|female/i.test(line.speaker || '');
-      const locale = pref === 'mix' ? (isFemale ? 'en-GB' : 'en-US') : pref;
+      const spPos = Math.max(0, speakerOrder.indexOf(line.speaker || 'Speaker'));
+      const acc = resolveListeningAccent(pref, spPos + (curSet.id ? curSet.id.length : 0));
+      const locale = acc.locale;
       const pitch = isFemale ? 1.15 : 0.92;
-      const spkIdx = isFemale ? 1 : 0;
+      const spkIdx = spPos;
 
-      $('listenStatusLine').textContent = `🔊 再生中 (${i + 1}/${script.length}): ${line.speaker || 'Speaker'}`;
+      $('listenStatusLine').textContent = `🔊 再生中 (${i + 1}/${script.length}): ${line.speaker || 'Speaker'} [${acc.tag}]`;
       rows.forEach((r, rIdx) => r.classList.toggle('speaking', rIdx === i));
       if (rows[i] && s.showListenScript) rows[i].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
@@ -3865,7 +4496,7 @@ ${catInst}
     const myId = state.audioPlayId;
     rowEl.classList.add('looping', 'speaking');
     const isFemale = String(lineObj.gender || '').toUpperCase() === 'F' || /woman|female/i.test(lineObj.speaker || '');
-    const locale = accentPref === 'mix' ? (isFemale ? 'en-GB' : 'en-US') : (accentPref || 'en-US');
+    const locale = resolveListeningAccent(accentPref || state.prefs.listeningAccent || 'random', isFemale ? 1 : 0).locale;
     const pitch = isFemale ? 1.15 : 0.92;
     const spkIdx = isFemale ? 1 : 0;
     $('listenStatusLine').textContent = `🔁 セリフリピート再生中: ${lineObj.speaker || 'Speaker'}（⏹ 停止で終了）`;
@@ -3968,15 +4599,23 @@ ${catInst}
       const box = $('listenScriptBox');
       box.style.display = showScript ? 'flex' : 'none';
       box.innerHTML = '';
+      const _spkOrder = [];
+      cur.set.listening.script.forEach(l => {
+        const sp = l.speaker || 'Speaker';
+        if (!_spkOrder.includes(sp)) _spkOrder.push(sp);
+      });
+      const _curAccentPref = cur.set.accentPref || state.prefs.listeningAccent || 'random';
       cur.set.listening.script.forEach((line) => {
         const div = document.createElement('div');
         div.className = 'script-line';
         const escLine = escapeHtml(line.text);
         const hl = evQuote ? highlightEvidenceInHtml(escLine, evQuote) : { html: escLine, found: false };
         if (hl.found) div.classList.add('evidence-line');
+        const _spPos = Math.max(0, _spkOrder.indexOf(line.speaker || 'Speaker'));
+        const _spAcc = resolveListeningAccent(_curAccentPref, _spPos + (cur.set.id ? cur.set.id.length : 0));
         div.innerHTML = `
           <div style="min-width:0;">
-            <div><span class="speaker-badge">${escapeHtml(line.speaker || 'Speaker')}</span><strong>${hl.html}</strong></div>
+            <div><span class="speaker-badge">${escapeHtml(line.speaker || 'Speaker')}</span><span class="accent-tag">[${escapeHtml(_spAcc.tag)}]</span> <strong>${hl.html}</strong></div>
             ${line.jp ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(line.jp)}</div>` : ''}
           </div>
           <div style="display:flex; gap:4px; flex-shrink:0;">
@@ -4175,7 +4814,13 @@ ${catInst}
 
   function recordAttemptForQuestion(item, selectedIdx, timeSec) {
     const isCorrect = selectedIdx === item.q.answerIndex;
+    const elapsed = Math.max(1, Math.round(Number(timeSec) || 1));
+    const targetTimeSec = PART_TARGET_TIME[item.set.part] || 25;
+    const isOvertime = elapsed > targetTimeSec;
     item.q.lastResult = isCorrect ? 'correct' : 'wrong';
+    item.q.lastTimeSec = elapsed;
+    item.q.targetTimeSec = targetTimeSec;
+    item.q.isOvertime = isOvertime;
     if (isCorrect) {
       const nextLvl = Math.min(5, (Number(item.q.srsLevel) || 0) + 1);
       item.q.srsLevel = nextLvl;
@@ -4194,7 +4839,9 @@ ${catInst}
       category: item.q.category || 'vocab',
       level: item.set.level || 700,
       correct: isCorrect,
-      timeSec: Math.max(1, timeSec),
+      timeSec: elapsed,
+      targetTimeSec,
+      isOvertime,
       ts: new Date().toISOString()
     });
     saveAttempts();
@@ -4219,10 +4866,35 @@ ${catInst}
     const letters = ['A', 'B', 'C', 'D'];
     const vEl = $('expVerdict');
     vEl.className = `exp-verdict ${isOk ? 'ok' : 'ng'}`;
+    const _qSec = state.session.qTimes[idx] || 0;
+    const _qPart = state.session.items[idx]?.set?.part || 'part5';
+    const _qTarget = PART_TARGET_TIME[_qPart] || 25;
+    const _qOver = _qSec > _qTarget;
     vEl.innerHTML = `
-      <span>${isOk ? '✅ 正解！' : `❌ 不正解（正解: ${letters[q.answerIndex]}）`}</span>
-      <span style="font-size:0.76rem; color:var(--text-muted);">解答時間: ${state.session.qTimes[idx] || 0}秒</span>
+      <span>${isOk ? '✅ 正解！' : `❌ 不正解（正解: ${letters[q.answerIndex]}）`}${_qOver ? ' <span class="badge-warn" style="margin-left:4px;">⏱️ 時間超過</span>' : ''}</span>
+      <span style="font-size:0.76rem; color:${_qOver ? 'var(--danger)' : 'var(--text-muted)'};">解答時間: ${_qSec}秒（目標 ${_qTarget}秒）</span>
     `;
+    const prevMvBar = expBox.querySelector('.myvocab-exp-bar');
+    if (prevMvBar) prevMvBar.remove();
+    if (q.targetWord) {
+      const mvBar = document.createElement('div');
+      mvBar.className = 'myvocab-exp-bar';
+      mvBar.innerHTML = `
+        <span>📖 <strong>My辞書対象語:</strong> ${escapeHtml(q.targetWord)}</span>
+        ${isOk ? `<button type="button" class="mini-btn btn-promote-lf-srs" style="border-color:var(--success); color:var(--success); font-weight:700;">⬆️ My辞書SRSを1段階進める</button>` : '<span style="font-size:0.74rem; color:var(--text-muted);">正解時にMy辞書のSRSレベルを進められます</span>'}
+      `;
+      const pBtn = mvBar.querySelector('.btn-promote-lf-srs');
+      if (pBtn) {
+        pBtn.addEventListener('click', () => {
+          const res = promoteLingoFlowDictSrs(q.targetWord);
+          if (res.ok) {
+            pBtn.disabled = true;
+            pBtn.textContent = `✅ My辞書 Lv.${res.newLevel} へ更新済`;
+          }
+        });
+      }
+      vEl.insertAdjacentElement('afterend', mvBar);
+    }
     $('expJpTrans').innerHTML = q.jpTranslation ? `<strong>訳:</strong> ${escapeHtml(q.jpTranslation)}` : '';
     $('expMain').textContent = q.explanation || '';
     const svocBtn = $('btnExpSendSyntax');
@@ -4356,7 +5028,13 @@ ${catInst}
 
     $('resScoreBadge').textContent = `${okCnt} / ${total} 問正解`;
     $('resAccVal').textContent = `${acc}%`;
-    $('resTimeVal').textContent = `${totalSec}秒（平均${avgSec}秒）`;
+    const _overtimeOkCnt = s.items.filter((it, idx) => {
+      const t = s.qTimes[idx] || 0;
+      const lim = PART_TARGET_TIME[it.set.part] || 25;
+      return s.answers[idx] === it.q.answerIndex && t > lim;
+    }).length;
+    const _avgTarget = Math.round(s.items.reduce((sum, it) => sum + (PART_TARGET_TIME[it.set.part] || 25), 0) / Math.max(1, total));
+    $('resTimeVal').textContent = `${totalSec}秒（平均${avgSec}秒 / 目標${_avgTarget}秒${_overtimeOkCnt > 0 ? ` ・ 超過正解${_overtimeOkCnt}問` : ''}）`;
     $('resEstVal').textContent = est.total !== null ? `${est.total} / 990` : '-';
 
     // Reading WPM calculation for Part 6 / Part 7
@@ -4737,7 +5415,7 @@ For EVERY user message (or when starting the conversation), respond ONLY with va
               const row = document.createElement('div');
               row.className = 'variation-row';
               row.innerHTML = `
-                <div style="min-width:0;"><span class="var-badge ${item.cls}">${item.label}</span><span>${escapeHtml(vTxt)}</span></div>
+                <div style="min-width:0;"><span class="var-badge ${safeCssToken(item.cls, 'default')}">${escapeHtml(item.label)}</span><span>${escapeHtml(vTxt)}</span></div>
                 <div style="display:flex; gap:3px; flex-shrink:0;">
                   <button class="mini-btn btn-v-spk" style="padding:1px 5px; font-size:0.68rem;">🔊</button>
                   <button class="mini-btn btn-v-sv" style="padding:1px 5px; font-size:0.68rem;">⭐</button>
@@ -4993,6 +5671,7 @@ ${transcript}
     return flat.filter(({ set, q }) => {
       if (state.bankFilter === 'srs_due' && !isSrsDue(q)) return false;
       if (state.bankFilter === 'wrong' && q.lastResult !== 'wrong') return false;
+      if (state.bankFilter === 'overtime' && !q.isOvertime) return false;
       if (state.bankFilter === 'bookmarked' && !q.bookmarked) return false;
       if (Object.keys(PART_LABELS).includes(state.bankFilter) && set.part !== state.bankFilter) return false;
       if (qStr) {
@@ -5021,12 +5700,12 @@ ${transcript}
       div.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
           <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-            <span class="tag-part ${isL ? 'listening' : ''}">${PART_LABELS[set.part] || set.part}</span>
-            <span class="tag-cat">${CAT_LABELS[q.category] || q.category}</span>
-            <span class="tag-lvl">${set.level}点</span>
+            <span class="tag-part ${isL ? 'listening' : ''}">${escapeHtml(PART_LABELS[set.part] || set.part)}</span>
+            <span class="tag-cat">${escapeHtml(CAT_LABELS[q.category] || q.category)}</span>
+            <span class="tag-lvl">${escapeHtml(set.level)}点</span>
             ${statusBadge}
-            ${isSrsDue(q) ? '<span class="srs-pill due">⏰ SRS復習期日</span>' : (q.srsLevel >= 5 ? '<span class="srs-pill mastered">🏆 定着済</span>' : (q.nextReview ? `<span class="srs-pill">Lv.${q.srsLevel || 0} 次:${q.nextReview.slice(5)}</span>` : ''))}
-            ${q.mistakeReason && MISTAKE_REASONS[q.mistakeReason] ? `<span class="tag-lvl" style="color:var(--danger); border-color:var(--danger);">${MISTAKE_REASONS[q.mistakeReason]}</span>` : ''}
+            ${isSrsDue(q) ? '<span class="srs-pill due">⏰ SRS復習期日</span>' : (q.srsLevel >= 5 ? '<span class="srs-pill mastered">🏆 定着済</span>' : (q.nextReview ? `<span class="srs-pill">Lv.${Number(q.srsLevel || 0)} 次:${escapeHtml(String(q.nextReview).slice(5))}</span>` : ''))}
+            ${q.mistakeReason && MISTAKE_REASONS[q.mistakeReason] ? `<span class="tag-lvl" style="color:var(--danger); border-color:var(--danger);">${escapeHtml(MISTAKE_REASONS[q.mistakeReason])}</span>` : ''}
             ${q.bookmarked ? '<span style="font-size:0.76rem;">🔖</span>' : ''}
           </div>
           <div style="display:flex; gap:5px;">
@@ -5162,6 +5841,12 @@ ${transcript}
 
     renderScoreChart();
 
+    const overtimeCorrectCnt = state.attempts.filter(a => a.correct && (a.isOvertime || (Number(a.timeSec || 0) > (PART_TARGET_TIME[a.part] || 25)))).length;
+    if ($('dashOvertimeCorrectSummary')) {
+      $('dashOvertimeCorrectSummary').textContent = overtimeCorrectCnt > 0
+        ? `⏱️ 正解だが時間超過（スピード要強化）: ${overtimeCorrectCnt}件`
+        : '⏱️ 時間超過の正解: 0件（良好）';
+    }
     const partWrap = $('dashPartBars');
     partWrap.innerHTML = '';
     Object.keys(PART_LABELS).forEach(p => {
@@ -5169,17 +5854,50 @@ ${transcript}
       const pOk = list.filter(a => a.correct).length;
       const pAcc = list.length > 0 ? Math.round((pOk / list.length) * 100) : 0;
       const pSec = list.length > 0 ? Math.round(list.reduce((s, a) => s + (a.timeSec || 0), 0) / list.length) : 0;
+      const targetS = PART_TARGET_TIME[p] || 25;
+      const isSlow = list.length > 0 && pSec > targetS;
       const color = list.length === 0 ? 'var(--border)' : (pAcc >= 80 ? 'var(--success)' : (pAcc >= 60 ? 'var(--primary)' : 'var(--danger)'));
       const item = document.createElement('div');
       item.className = 'cat-bar-item';
       item.innerHTML = `
         <div class="cat-bar-head">
           <span>${PART_LABELS[p]}</span>
-          <span>${list.length > 0 ? `${pAcc}% (${pOk}/${list.length}・${pSec}秒)` : '未演習'}</span>
+          <span>${list.length > 0 ? `${pAcc}% (${pOk}/${list.length}) ・ <strong style="color:${isSlow ? 'var(--danger)' : 'var(--success)'};">${pSec}秒</strong>/目標${targetS}秒` : `未演習（目標${targetS}秒）`}</span>
         </div>
         <div class="progress-track"><div class="progress-fill" style="width:${pAcc}%; background:${color};"></div></div>`;
       partWrap.appendChild(item);
     });
+
+    // Phase 2 (C-4): Weak speech/dictation patterns visualization
+    const wpWrap = $('dashWeakPatternBars');
+    if (wpWrap) {
+      wpWrap.innerHTML = '';
+      const wp = state.weakPatterns || { article: 0, preposition: 0, inflection: 0, other: 0 };
+      const wpTotal = Number(wp.article || 0) + Number(wp.preposition || 0) + Number(wp.inflection || 0) + Number(wp.other || 0);
+      if (wpTotal === 0) {
+        wpWrap.innerHTML = '<div style="grid-column:1/-1; font-size:0.82rem; color:var(--text-muted); padding:6px 2px;">ディクテーションや発話チェックを行うと、取りこぼしやすい語種（冠詞・前置詞・語尾変化など）の傾向がここに表示されます。</div>';
+      } else {
+        const defs = [
+          { key: 'article', label: '冠詞の脱落 (a / an / the)', color: 'var(--danger)' },
+          { key: 'preposition', label: '前置詞の取りこぼし (in / on / at 等)', color: 'var(--warning)' },
+          { key: 'inflection', label: '語尾・活用ミス (-s / -ed / -ing)', color: 'var(--accent)' },
+          { key: 'other', label: 'その他の内容語・語彙', color: 'var(--primary)' }
+        ];
+        defs.forEach(d => {
+          const val = Number(wp[d.key] || 0);
+          const pct = Math.round((val / wpTotal) * 100);
+          const item = document.createElement('div');
+          item.className = 'cat-bar-item';
+          item.innerHTML = `
+            <div class="cat-bar-head">
+              <span>${d.label}</span>
+              <span>${val}回 (${pct}%)</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:${d.color};"></div></div>`;
+          wpWrap.appendChild(item);
+        });
+      }
+    }
 
     const catWrap = $('dashCatBars');
     catWrap.innerHTML = '';
@@ -5273,6 +5991,7 @@ ${transcript}
     $('customModelInput').value = localStorage.getItem(LF_KEYS.CUSTOM_MODEL) || '';
     $('customModelGroup').style.display = savedModel === 'custom' ? 'block' : 'none';
     $('targetScoreSelect').value = String(state.prefs.targetScore || 700);
+    if ($('settingsListeningAccent')) $('settingsListeningAccent').value = state.prefs.listeningAccent || 'random';
     $('lingoFlowUrlInput').value = state.prefs.lingoFlowUrl || '../LingoFlow/';
 
     const dict = loadJson(LF_KEYS.DICT, []);
@@ -5292,11 +6011,17 @@ ${transcript}
   $('modelSelect').addEventListener('change', e => { $('customModelGroup').style.display = e.target.value === 'custom' ? 'block' : 'none'; });
 
   $('btnSaveSettings').addEventListener('click', () => {
-    localStorage.setItem(LF_KEYS.API_KEY, $('apiKeyInput').value.trim());
-    localStorage.setItem(LF_KEYS.MODEL, $('modelSelect').value);
-    localStorage.setItem(LF_KEYS.CUSTOM_MODEL, $('customModelInput').value.trim());
+    safeStorageSet(LF_KEYS.API_KEY, $('apiKeyInput').value.trim());
+    safeStorageSet(LF_KEYS.MODEL, $('modelSelect').value);
+    safeStorageSet(LF_KEYS.CUSTOM_MODEL, $('customModelInput').value.trim());
     state.prefs.targetScore = Number($('targetScoreSelect').value || 700);
-    state.prefs.lingoFlowUrl = $('lingoFlowUrlInput').value.trim() || '../LingoFlow/';
+    if ($('settingsListeningAccent')) {
+      state.prefs.listeningAccent = $('settingsListeningAccent').value || 'random';
+      if ($('listenAccent')) $('listenAccent').value = state.prefs.listeningAccent;
+      if ($('p34Accent')) $('p34Accent').value = state.prefs.listeningAccent;
+      if ($('dictAccent')) $('dictAccent').value = state.prefs.listeningAccent;
+    }
+    state.prefs.lingoFlowUrl = sanitizeAppUrl($('lingoFlowUrlInput').value.trim(), '../LingoFlow/');
     saveDfPrefs();
     state.setup.level = state.prefs.targetScore;
     document.querySelectorAll('#levelPills .pill-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.level) === state.setup.level));
@@ -5306,9 +6031,9 @@ ${transcript}
   });
 
   $('btnTestApi').addEventListener('click', async () => {
-    localStorage.setItem(LF_KEYS.API_KEY, $('apiKeyInput').value.trim());
-    localStorage.setItem(LF_KEYS.MODEL, $('modelSelect').value);
-    localStorage.setItem(LF_KEYS.CUSTOM_MODEL, $('customModelInput').value.trim());
+    safeStorageSet(LF_KEYS.API_KEY, $('apiKeyInput').value.trim());
+    safeStorageSet(LF_KEYS.MODEL, $('modelSelect').value);
+    safeStorageSet(LF_KEYS.CUSTOM_MODEL, $('customModelInput').value.trim());
     const btn = $('btnTestApi'); btn.disabled = true; btn.textContent = 'テスト中...';
     try { await callGemini('Reply with just "OK".', false, null); showToast('✅ 接続成功！正常に利用できます'); }
     catch (err) { showToast('❌ ' + err.message); }
@@ -5316,10 +6041,7 @@ ${transcript}
   });
 
   $('btnExportDfJson').addEventListener('click', () => {
-    const payload = {
-      app: 'DrillFlow', version: 2, exportedAt: new Date().toISOString(),
-      bank: state.bank, attempts: state.attempts, scoreHistory: state.scoreHistory, convHistory: state.convHistory, prefs: state.prefs
-    };
+    const payload = buildDfSyncPayload();
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = `drillflow_backup_${todayStr()}.json`; a.click();
@@ -5329,17 +6051,12 @@ ${transcript}
   $('importDfJsonFile').addEventListener('change', e => {
     const file = e.target.files[0]; if (!file) return;
     const reader = new FileReader();
-    reader.onload = ev => {
+    reader.onload = async ev => {
       try {
-        const data = JSON.parse(ev.target.result);
-        if (Array.isArray(data.bank)) { state.bank = data.bank; saveBank(); }
-        if (Array.isArray(data.attempts)) { state.attempts = data.attempts; saveAttempts(); }
-        if (Array.isArray(data.scoreHistory)) { state.scoreHistory = data.scoreHistory; saveScoreHistory(); }
-        if (Array.isArray(data.convHistory)) { state.convHistory = data.convHistory; saveConvHistory(); }
-        if (data.prefs) { state.prefs = { ...state.prefs, ...data.prefs }; saveDfPrefs(); }
-        updateHomeSummary(); renderBankList(); renderDashboard(); renderRpHistory();
-        showToast('✅ DrillFlowのデータを復元しました');
-      } catch { showToast('JSONファイルの読み込みに失敗しました'); }
+        await applyDfImportedJson(ev.target.result, { isSync: false });
+      } catch (err) {
+        showToast('JSONファイルの読み込みに失敗しました: ' + (err?.message || ''));
+      }
     };
     reader.readAsText(file); e.target.value = '';
   });
@@ -5354,11 +6071,11 @@ ${transcript}
 
   // ===== Phase 3: LingoFlow Deep-Link Helpers =====
   function buildLingoFlowBaseUrl() {
-    const raw = (state.prefs.lingoFlowUrl || '../LingoFlow/').trim();
+    const safe = sanitizeAppUrl(state.prefs.lingoFlowUrl, '../LingoFlow/');
     try {
-      return new URL(raw, window.location.href).href;
+      return new URL(safe, window.location.href).href;
     } catch {
-      return raw;
+      return '../LingoFlow/';
     }
   }
 
@@ -5805,6 +6522,29 @@ ${transcript}
     rec.start();
   });
 
+  function appendInstantMyVocabBar(feedbackArea, targetWord, canPromote) {
+    if (!targetWord || !feedbackArea) return;
+    const card = feedbackArea.querySelector('.grade-card');
+    if (!card) return;
+    const mvBar = document.createElement('div');
+    mvBar.className = 'myvocab-exp-bar';
+    mvBar.innerHTML = `
+      <span>📖 <strong>My辞書対象語:</strong> ${escapeHtml(targetWord)}</span>
+      ${canPromote ? `<button type="button" class="mini-btn btn-promote-lf-srs" style="border-color:var(--success); color:var(--success); font-weight:700;">⬆️ My辞書SRSを1段階進める</button>` : '<span style="font-size:0.74rem; color:var(--text-muted);">AI採点で合格するとMy辞書のSRSレベルを進められます</span>'}
+    `;
+    const pBtn = mvBar.querySelector('.btn-promote-lf-srs');
+    if (pBtn) {
+      pBtn.addEventListener('click', () => {
+        const res = promoteLingoFlowDictSrs(targetWord);
+        if (res.ok) {
+          pBtn.disabled = true;
+          pBtn.textContent = `✅ My辞書 Lv.${res.newLevel} へ更新済`;
+        }
+      });
+    }
+    card.appendChild(mvBar);
+  }
+
   $('btnInstShowModel').addEventListener('click', () => {
     const it = state.instant.items[state.instant.index];
     if (!it) return;
@@ -5821,6 +6561,7 @@ ${transcript}
         <div style="font-weight:800; font-size:0.95rem;">${escapeHtml(it.modelAnswer)}</div>
         ${it.altAnswer ? `<div style="font-size:0.82rem; color:var(--text-muted);">別解: ${escapeHtml(it.altAnswer)}</div>` : ''}
       </div>`;
+    appendInstantMyVocabBar($('instFeedbackArea'), it.targetWord, false);
     $('btnInstSpkM').addEventListener('click', () => speakEn(it.modelAnswer));
     $('btnInstSvxM').addEventListener('click', () => openLingoFlowSyntax(it.modelAnswer, it.jp));
     $('btnInstSaveM').addEventListener('click', () => addToLingoFlowDict({ word: it.modelAnswer, meaning: it.jp, tags: ['瞬間英作文'] }));
@@ -5868,6 +6609,7 @@ ${transcript}
           <div style="font-size:0.82rem; color:var(--text-muted);"><strong>模範解答例:</strong> ${escapeHtml(it.modelAnswer)}</div>
           <div>${escapeHtml(json.comment || '')}</div>
         </div>`;
+      appendInstantMyVocabBar($('instFeedbackArea'), it.targetWord, v === 'pass');
       $('btnInstSpkNat').addEventListener('click', () => speakEn(nat));
       $('btnInstSvx').addEventListener('click', () => openLingoFlowSyntax(nat, it.jp));
       $('btnInstSaveNat').addEventListener('click', () => addToLingoFlowDict({ word: nat, meaning: it.jp, note: `元の解答: ${ans}`, tags: ['瞬間英作文'] }));
@@ -5927,10 +6669,11 @@ ${transcript}
     const target = state.instant.currentTargetEn;
     if (!target || !('speechSynthesis' in window)) return;
     stopAllAudio();
+    const acc = resolveListeningAccent(state.prefs.listeningAccent || 'random', state.instant.index || 0);
     const u = new SpeechSynthesisUtterance(target);
-    u.lang = 'en-US';
+    u.lang = acc.locale;
     u.rate = 0.75;
-    const v = pickVoice('en-US', 0);
+    const v = pickVoice(acc.locale, 0);
     if (v) u.voice = v;
     window.speechSynthesis.speak(u);
   });
@@ -5970,25 +6713,14 @@ ${transcript}
     } else {
       const inp = $('instDictFullInput');
       const userText = inp ? inp.value.trim() : '';
-      const targetWords = target.trim().split(/\s+/).filter(Boolean);
-      const userWords = userText.trim().split(/\s+/).filter(Boolean);
-      let ok = 0;
-      const diffHtml = targetWords.map((tw, i) => {
-        const uw = userWords[i] || '';
-        if (normalizeDictText(uw) === normalizeDictText(tw)) {
-          ok++;
-          return `<span class="inst-word-correct">${escapeHtml(tw)}</span>`;
-        }
-        return `${uw ? `<span class="inst-word-wrong">${escapeHtml(uw)}</span>` : ''}<span class="inst-word-correct">${escapeHtml(tw)}</span>`;
-      }).join(' ');
-      const pct = targetWords.length > 0 ? Math.round((ok / targetWords.length) * 100) : 0;
+      const diffRes = calcSpeechMatch(target, userText, { recordWeak: true });
       resArea.innerHTML = `
         <div class="inst-dict-diff">
-          <div style="font-weight:800; margin-bottom:4px; color:${pct >= 90 ? 'var(--success)' : 'var(--primary)'};">
-            🎯 全文判定: 一致率 ${pct}%（${ok} / ${targetWords.length} 語）
+          <div style="font-weight:800; margin-bottom:4px; color:${diffRes.score >= 90 ? 'var(--success)' : 'var(--primary)'};">
+            🎯 全文判定: 一致率 ${diffRes.score}%（${diffRes.matched} / ${diffRes.total} 語）
           </div>
-          <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">赤取消=誤入力 / 緑=正解</div>
-          <div>${diffHtml}</div>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">緑=一致 / 赤取消=抜け・脱落 / 黄=置換・余分</div>
+          <div>${diffRes.tokensHtml}</div>
         </div>`;
     }
     st.dictChecked = true;
@@ -6192,7 +6924,7 @@ ${transcript}
       `;
       card.querySelector('.btn-dl-spk').addEventListener('click', () => {
         const isF = String(line.gender || '').toUpperCase() === 'F';
-        const loc = d.data.accent === 'mix' ? (isF ? 'en-GB' : 'en-US') : d.data.accent;
+        const loc = resolveListeningAccent(d.data.accent, idx + (isF ? 1 : 0)).locale;
         stopAllAudio();
         speakUtteranceAsync(line.text, { locale: loc, pitch: isF ? 1.15 : 0.92, speakerIndex: isF ? 1 : 0 });
       });
@@ -6205,7 +6937,7 @@ ${transcript}
         stopAllAudio();
         const myId = state.audioPlayId;
         const isF = String(line.gender || '').toUpperCase() === 'F';
-        const loc = d.data.accent === 'mix' ? (isF ? 'en-GB' : 'en-US') : d.data.accent;
+        const loc = resolveListeningAccent(d.data.accent, idx + (isF ? 1 : 0)).locale;
         card.classList.add('looping', 'speaking');
         $('dictStatusLine').textContent = `🔁 単文ループ再生中 (${idx + 1}/${d.data.lines.length}) — ⏹ 停止で終了`;
         while (myId === state.audioPlayId) {
@@ -6222,7 +6954,7 @@ ${transcript}
           stopAllAudio();
           const rec = new SpeechRec();
           const isF = String(line.gender || '').toUpperCase() === 'F';
-          rec.lang = d.data.accent === 'mix' ? (isF ? 'en-GB' : 'en-US') : (d.data.accent || 'en-US');
+          rec.lang = resolveListeningAccent(d.data.accent, idx + (isF ? 1 : 0)).locale;
           rec.interimResults = false;
           state.dictRec = rec;
           chkBtn.classList.add('recording');
@@ -6267,7 +6999,8 @@ ${transcript}
       if (myId !== state.audioPlayId) return;
       const line = d.lines[i];
       const isF = String(line.gender || '').toUpperCase() === 'F';
-      const loc = d.accent === 'mix' ? (isF ? 'en-GB' : 'en-US') : d.accent;
+      const acc = resolveListeningAccent(d.accent, i + (isF ? 1 : 0));
+      const loc = acc.locale;
       cards.forEach((c, idx) => c.classList.toggle('speaking', idx === i));
       if (cards[i]) cards[i].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       $('dictStatusLine').textContent = withShadowPause
@@ -6301,8 +7034,14 @@ ${transcript}
       const tag = $(`dictAnsTag-${inp.dataset.idx}`);
       if (tag) {
         tag.style.display = 'inline';
-        tag.textContent = isOk ? '✅' : `→ ${ans}`;
-        tag.style.color = isOk ? 'var(--success)' : 'var(--danger)';
+        if (isOk) {
+          tag.textContent = '✅';
+          tag.style.color = 'var(--success)';
+        } else {
+          const dRes = calcSpeechMatch(ans, user || ' ', { recordWeak: true });
+          tag.innerHTML = `→ ${dRes.tokensHtml}`;
+          tag.style.color = 'var(--danger)';
+        }
       }
       if (isOk) ok++;
     });
@@ -6334,7 +7073,7 @@ ${transcript}
     return d.toLocaleString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
   }
   function saveDfSyncMeta() {
-    try { localStorage.setItem(DF_KEYS.SYNC_META, JSON.stringify(state.syncMeta)); } catch {}
+    safeStorageSet(DF_KEYS.SYNC_META, state.syncMeta, { silent: true });
   }
   function markDfUpdated() {
     if (!state || !state.syncMeta) return;
@@ -6354,6 +7093,16 @@ ${transcript}
     if ($('syncRollbackArea')) $('syncRollbackArea').style.display = localStorage.getItem(DF_KEYS.ROLLBACK) ? 'block' : 'none';
   }
 
+  function syncDfPrefsUI() {
+    state.setup.level = Number(state.prefs.targetScore || 700);
+    document.querySelectorAll('#levelPills .pill-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.level) === state.setup.level));
+    const acc = state.prefs.listeningAccent || 'random';
+    if ($('listenAccent')) $('listenAccent').value = acc;
+    if ($('p34Accent')) $('p34Accent').value = acc;
+    if ($('dictAccent')) $('dictAccent').value = acc;
+    if ($('settingsListeningAccent')) $('settingsListeningAccent').value = acc;
+  }
+
   function buildDfSyncPayload() {
     const nowIso = new Date().toISOString();
     return {
@@ -6366,16 +7115,27 @@ ${transcript}
       attempts: state.attempts,
       scoreHistory: state.scoreHistory,
       convHistory: state.convHistory,
-      prefs: state.prefs
+      prefs: state.prefs,
+      weakPatterns: state.weakPatterns
     };
   }
 
   async function applyDfImportedJson(rawStr, opts = {}) {
     const { skipTimestampCheck = false, skipRollbackSave = false, isSync = false } = opts;
     const data = JSON.parse(rawStr);
-    if (!data || typeof data !== 'object') throw new Error('無効なJSONです');
-    if (!['bank', 'attempts', 'scoreHistory', 'convHistory', 'prefs'].some(k => k in data)) {
-      throw new Error('DrillFlowの同期データではないようです');
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('無効なJSONです');
+    if (data.app === 'LingoDrillBundle') {
+      return await applyLingoDrillBundleDf(data, opts);
+    }
+    if (data.app !== undefined && data.app !== null && data.app !== '') {
+      if (data.app !== 'DrillFlow') {
+        throw new Error(`このファイルは「${data.app}」のデータです。DrillFlowには読み込めません。`);
+      }
+    } else {
+      const hasDfSpecificKey = ['bank', 'attempts', 'scoreHistory', 'convHistory'].some(k => k in data);
+      if (!hasDfSpecificKey) {
+        throw new Error('DrillFlowの同期・バックアップデータではないようです（固有キーが見つかりません）');
+      }
     }
 
     const incomingIso = data.exportedAt || data.lastUpdatedAt || null;
@@ -6389,21 +7149,73 @@ ${transcript}
       }
     }
 
+    const rollbackSnapshot = buildDfSyncPayload();
     if (!skipRollbackSave) {
-      try { localStorage.setItem(DF_KEYS.ROLLBACK, JSON.stringify(buildDfSyncPayload())); } catch {}
+      const rbOk = safeStorageSet(DF_KEYS.ROLLBACK, rollbackSnapshot, { silent: true });
+      if (!rbOk) {
+        throw new Error('復元前の退避バックアップ保存に失敗しました（保存容量不足の可能性があります）。復元を中断しました。');
+      }
     }
 
-    if (Array.isArray(data.bank)) { state.bank = data.bank; localStorage.setItem(DF_KEYS.BANK, JSON.stringify(state.bank)); }
-    if (Array.isArray(data.attempts)) { state.attempts = data.attempts; localStorage.setItem(DF_KEYS.ATTEMPTS, JSON.stringify(state.attempts)); }
-    if (Array.isArray(data.scoreHistory)) { state.scoreHistory = data.scoreHistory; localStorage.setItem(DF_KEYS.SCORE_HIST, JSON.stringify(state.scoreHistory)); }
-    if (Array.isArray(data.convHistory)) { state.convHistory = data.convHistory; localStorage.setItem(DF_KEYS.CONV_HIST, JSON.stringify(state.convHistory)); }
-    if (data.prefs) { state.prefs = { ...state.prefs, ...data.prefs }; localStorage.setItem(DF_KEYS.PREFS, JSON.stringify(state.prefs)); }
+    const writeSteps = [];
+    if (Array.isArray(data.bank)) {
+      writeSteps.push({ key: DF_KEYS.BANK, val: data.bank, apply: () => { state.bank = data.bank; } });
+    }
+    if (Array.isArray(data.attempts)) {
+      writeSteps.push({ key: DF_KEYS.ATTEMPTS, val: data.attempts, apply: () => { state.attempts = data.attempts; } });
+    }
+    if (Array.isArray(data.scoreHistory)) {
+      writeSteps.push({ key: DF_KEYS.SCORE_HIST, val: data.scoreHistory, apply: () => { state.scoreHistory = data.scoreHistory; } });
+    }
+    if (Array.isArray(data.convHistory)) {
+      writeSteps.push({ key: DF_KEYS.CONV_HIST, val: data.convHistory, apply: () => { state.convHistory = data.convHistory; } });
+    }
+    if (data.prefs && typeof data.prefs === 'object') {
+      const nextPrefs = {
+        ...state.prefs,
+        ...data.prefs,
+        lingoFlowUrl: sanitizeAppUrl(data.prefs.lingoFlowUrl || state.prefs.lingoFlowUrl, '../LingoFlow/')
+      };
+      writeSteps.push({ key: DF_KEYS.PREFS, val: nextPrefs, apply: () => { state.prefs = nextPrefs; } });
+    }
+    if (data.weakPatterns && typeof data.weakPatterns === 'object') {
+      const nextWp = { article: 0, preposition: 0, inflection: 0, other: 0, ...data.weakPatterns };
+      writeSteps.push({ key: DF_KEYS.WEAK_PATTERNS, val: nextWp, apply: () => { state.weakPatterns = nextWp; } });
+    }
+
+    let failed = false;
+    for (const step of writeSteps) {
+      if (!safeStorageSet(step.key, step.val, { silent: true })) {
+        failed = true;
+        break;
+      }
+      step.apply();
+    }
+
+    if (failed) {
+      state.bank = rollbackSnapshot.bank;
+      state.attempts = rollbackSnapshot.attempts;
+      state.scoreHistory = rollbackSnapshot.scoreHistory;
+      state.convHistory = rollbackSnapshot.convHistory;
+      state.prefs = rollbackSnapshot.prefs;
+      state.weakPatterns = rollbackSnapshot.weakPatterns || { article: 0, preposition: 0, inflection: 0, other: 0 };
+      safeStorageSet(DF_KEYS.BANK, state.bank, { silent: true });
+      safeStorageSet(DF_KEYS.ATTEMPTS, state.attempts, { silent: true });
+      safeStorageSet(DF_KEYS.SCORE_HIST, state.scoreHistory, { silent: true });
+      safeStorageSet(DF_KEYS.CONV_HIST, state.convHistory, { silent: true });
+      safeStorageSet(DF_KEYS.PREFS, state.prefs, { silent: true });
+      safeStorageSet(DF_KEYS.WEAK_PATTERNS, state.weakPatterns, { silent: true });
+      syncDfPrefsUI();
+      updateDfSyncUI(); updateHomeSummary(); renderBankList(); renderDashboard(); renderRpHistory();
+      throw new Error('復元途中で保存容量が不足したため、元の状態へロールバックしました。不要な問題を削除してから再試行してください。');
+    }
 
     const nowIso = new Date().toISOString();
     state.syncMeta.lastImportedAt = nowIso;
     state.syncMeta.lastUpdatedAt = incomingIso || nowIso;
     saveDfSyncMeta();
 
+    syncDfPrefsUI();
     updateDfSyncUI(); updateHomeSummary(); renderBankList(); renderDashboard(); renderRpHistory();
     showToast(isSync && incomingIso ? `✅ 同期データを読み込みました [${fmtDateTime(incomingIso)}]` : '✅ データを復元しました');
     return true;
@@ -6499,21 +7311,506 @@ ${transcript}
     if (!(await dfConfirm('直前の読み込みを取り消し、読み込み前のデータに戻しますか？'))) return;
     try {
       await applyDfImportedJson(raw, { skipTimestampCheck: true, skipRollbackSave: true, isSync: false });
-      localStorage.removeItem(DF_KEYS.ROLLBACK);
+      safeStorageRemove(DF_KEYS.ROLLBACK);
       updateDfSyncUI();
       showToast('↩️ 読み込み直前の状態に戻しました');
     } catch { showToast('退避データの復元に失敗しました'); }
   });
 
+  // ===== Global Modal Handlers, Scroll Lock, Abort Button, Page Exit Cleanup & Cross-Tab Sync =====
+  if ($('btnApiAbort')) {
+    $('btnApiAbort').addEventListener('click', () => {
+      abortAllPendingRequests();
+      showToast('AI処理を中止しました');
+    });
+  }
+
+  ['settingsModal', 'syncModal'].forEach(mid => {
+    const el = $(mid);
+    if (!el) return;
+    el.addEventListener('click', (e) => {
+      if (e.target === el) el.classList.remove('show');
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if ($('confirmModal')?.classList.contains('show')) return;
+    ['settingsModal', 'syncModal'].forEach(mid => {
+      const el = $(mid);
+      if (el && el.classList.contains('show')) el.classList.remove('show');
+    });
+  });
+
+  const dfModalObserver = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      if (m.type === 'attributes' && m.attributeName === 'class') {
+        if (m.target.classList.contains('show')) {
+          hideSelectionPopup();
+        }
+        syncModalBodyLock();
+      }
+    }
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(el => {
+    dfModalObserver.observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  function cleanupDfOnPageExit() {
+    abortAllPendingRequests();
+    stopAllAudio();
+    stopInstantRec();
+    if (state.rp && state.rp.rec) { try { state.rp.rec.stop(); } catch {} state.rp.rec = null; }
+    if (state.dictRec) { try { state.dictRec.stop(); } catch {} state.dictRec = null; }
+  }
+  window.addEventListener('pagehide', cleanupDfOnPageExit);
+  window.addEventListener('beforeunload', cleanupDfOnPageExit);
+
+  window.addEventListener('storage', (e) => {
+    if (!e.key) return;
+    if (e.key === LF_KEYS.THEME) {
+      initTheme();
+    } else if (e.key === LF_KEYS.PREFS) {
+      updateTtsLabel();
+    } else if ([LF_KEYS.API_KEY, LF_KEYS.MODEL, LF_KEYS.CUSTOM_MODEL, LF_KEYS.DICT, LF_KEYS.STUDY_LOG].includes(e.key)) {
+      updateHomeSummary();
+    } else if (e.key === DF_KEYS.BANK) {
+      state.bank = safeStorageGet(DF_KEYS.BANK, [], true);
+      updateHomeSummary();
+      renderBankList();
+      renderDashboard();
+    } else if (e.key === DF_KEYS.ATTEMPTS) {
+      state.attempts = safeStorageGet(DF_KEYS.ATTEMPTS, [], true);
+      updateHomeSummary();
+      renderDashboard();
+    } else if (e.key === DF_KEYS.SCORE_HIST) {
+      state.scoreHistory = safeStorageGet(DF_KEYS.SCORE_HIST, [], true);
+      updateHomeSummary();
+      renderDashboard();
+    } else if (e.key === DF_KEYS.WEAK_PATTERNS) {
+      state.weakPatterns = { article: 0, preposition: 0, inflection: 0, other: 0, ...safeStorageGet(DF_KEYS.WEAK_PATTERNS, {}, true) };
+      renderDashboard();
+    } else if (e.key === DF_KEYS.PREFS) {
+      state.prefs = { targetScore: 700, lingoFlowUrl: '../LingoFlow/', listeningAccent: 'random', ...safeStorageGet(DF_KEYS.PREFS, {}, true) };
+      syncDfPrefsUI();
+      updateHomeSummary();
+      renderDashboard();
+    }
+  });
+
+  // ===== Phase 2: A-1 My辞書ドリル / A-3 統合バックアップ / C-3 今日の5分セット / A-2 URL連携 =====
+  function extractMyVocabWords(maxCount = 8, explicitWords = null) {
+    const dict = safeStorageGet(LF_KEYS.DICT, [], true);
+    const enItems = (Array.isArray(dict) ? dict : []).filter(d => d && d.word && (d.lang === 'en' || /^[A-Za-z]/.test(d.word)));
+    const result = [];
+    const seen = new Set();
+    const pushWord = (word, meaning = '') => {
+      const w = String(word || '').trim();
+      if (!w || seen.has(w.toLowerCase())) return;
+      seen.add(w.toLowerCase());
+      result.push({ word: w, meaning: String(meaning || '') });
+    };
+
+    if (Array.isArray(explicitWords) && explicitWords.length > 0) {
+      explicitWords.forEach(ew => {
+        const match = enItems.find(d => d.word.toLowerCase() === String(ew).trim().toLowerCase());
+        pushWord(ew, match ? match.meaning : '');
+      });
+    }
+
+    if (result.length < maxCount) {
+      const today = todayStr();
+      const due = enItems.filter(d => Number(d.srsLevel || 0) < 5 && (!d.nextReview || d.nextReview <= today));
+      const unmastered = enItems
+        .filter(d => Number(d.srsLevel || 0) < 5 && !due.includes(d))
+        .sort((a, b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0));
+      const rest = enItems.filter(d => !due.includes(d) && !unmastered.includes(d))
+        .sort(() => Math.random() - 0.5);
+      [...due, ...unmastered, ...rest].forEach(d => {
+        if (result.length < maxCount) pushWord(d.word, d.meaning);
+      });
+    }
+    return result.slice(0, maxCount);
+  }
+
+  function promoteLingoFlowDictSrs(targetWord) {
+    if (!targetWord) return { ok: false };
+    const latestDict = safeStorageGet(LF_KEYS.DICT, [], true);
+    if (!Array.isArray(latestDict) || latestDict.length === 0) {
+      showToast('LingoFlow My辞書に該当単語が見つかりませんでした');
+      return { ok: false };
+    }
+    const idx = latestDict.findIndex(d => d && d.word && d.word.toLowerCase() === String(targetWord).trim().toLowerCase());
+    if (idx === -1) {
+      showToast(`「${targetWord}」はMy辞書に未登録です`);
+      return { ok: false };
+    }
+    const item = latestDict[idx];
+    const nextLvl = Math.min(5, (Number(item.srsLevel) || 0) + 1);
+    item.srsLevel = nextLvl;
+    item.mastered = nextLvl >= 5;
+    item.nextReview = addDaysStr(SRS_INTERVALS[nextLvl]);
+    if (!safeStorageSet(LF_KEYS.DICT, latestDict)) return { ok: false };
+    updateHomeSummary();
+    showToast(`⬆️ My辞書「${item.word}」を Lv.${nextLvl} へ進めました`);
+    return { ok: true, newLevel: nextLvl };
+  }
+
+  async function startMyVocabDrill(type = 'toeic', explicitWords = null) {
+    const picked = extractMyVocabWords(type === 'instant' ? 5 : 6, explicitWords);
+    if (picked.length === 0) {
+      showToast('LingoFlowのMy辞書に英語語彙が登録されていません');
+      return;
+    }
+    const wordListStr = picked.map(p => p.meaning ? `${p.word} (${p.meaning})` : p.word).join(', ');
+    if (type === 'instant') {
+      switchView('roleplay');
+      document.querySelectorAll('#convSubtabs .subtab[data-csub]').forEach(b => b.classList.toggle('active', b.dataset.csub === 'instant'));
+      document.querySelectorAll('#view-roleplay .subview').forEach(v => v.classList.toggle('active', v.id === 'csub-instant'));
+      const btn = $('btnStartMyVocabInstant');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 生成中...'; }
+      const prompt = `あなたは英会話指導のプロ講師です。以下の学習者のMy辞書語彙を必ず1問につき1語ずつ使って、瞬間英作文のお題を【${picked.length}問】作成してください。
+対象語彙リスト: ${wordListStr}
+
+必ず以下のJSON形式のみで返答してください:
+{
+  "items": [
+    {
+      "targetWord": "使用した対象語彙（元の表記）",
+      "scene": "My語彙ドリル",
+      "grammarTags": ["My辞書", "語彙定着"],
+      "jp": "学習者が英語に訳すべき自然な日本語文（1文）",
+      "modelAnswer": "targetWordを自然に使った模範英文",
+      "altAnswer": "別の自然な言い方",
+      "hint": "targetWordを使う短いヒント"
+    }
+  ]
+}`;
+      try {
+        const { json } = await callGemini(prompt, true, 'df_myvocab_instant');
+        const items = Array.isArray(json.items) ? json.items : [];
+        if (items.length === 0) throw new Error('My語彙の瞬間英作文を生成できませんでした');
+        state.instant = {
+          ...state.instant,
+          items, index: 0, passed: 0, rec: null,
+          levelLabel: '📖 My語彙ドリル',
+          threeStep: !!($('chkInstThreeStep') && $('chkInstThreeStep').checked),
+          step: 1, currentTargetEn: '', dictMode: 'blank', dictBlanks: [], dictChecked: false
+        };
+        $('instSetupPanel').style.display = 'none';
+        $('instStage').style.display = 'block';
+        renderInstantItem();
+        showToast(`📖 My辞書から${items.length}問の瞬間英作文を作成しました`);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '📖 My辞書から出題'; }
+      }
+      return;
+    }
+
+    // TOEIC Part 5 style MyVocab drill
+    switchView('drill');
+    const btn = $('btnStartMyVocabToeic');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 生成中...'; }
+    const level = state.setup.level || 700;
+    const prompt = `あなたはTOEIC L&Rテストの出題専門講師です。
+以下の学習者のMy辞書語彙を必ず正解語（または核となる語彙）として1問につき1語ずつ使い、目標スコア「${level}点」レベルのTOEIC Part 5風 短文穴埋め問題（4択）を【${picked.length}問】作成してください。
+対象語彙リスト: ${wordListStr}
+
+必ず以下のJSON形式のみで返答してください:
+{
+  "questions": [
+    {
+      "targetWord": "出題に使った対象語彙（元の表記）",
+      "category": "vocab",
+      "stem": "空欄 ____ を含む自然なビジネス英文（1文）",
+      "options": ["選択肢A", "選択肢B", "選択肢C", "選択肢D"],
+      "answerIndex": 0から3の整数,
+      "jpTranslation": "完成英文の自然な日本語訳",
+      "explanation": "targetWordの意味・用法と正解の根拠（2〜3文）",
+      "distractors": ["A: 理由", "B: 理由", "C: 理由", "D: 理由"],
+      "vocab": [{ "word": "対象語彙", "meaning": "意味", "note": "TOEICでの使われ方" }]
+    }
+  ]
+}`;
+    try {
+      const { json, usage } = await callGemini(prompt, true, 'df_myvocab_toeic');
+      const qs = Array.isArray(json.questions) ? json.questions : [];
+      if (qs.length === 0) throw new Error('My語彙ドリルを生成できませんでした');
+      const nowIso = new Date().toISOString();
+      const setId = `mv_${Date.now().toString(36)}`;
+      const newSet = {
+        id: setId, part: 'part5', level, accentPref: state.prefs.listeningAccent || 'random',
+        createdAt: nowIso, passage: null, listening: null,
+        questions: qs.map((q, idx) => ({
+          ...q, id: `${setId}_q${idx}`, srsLevel: 0, nextReview: todayStr(), wrongCount: 0, bookmarked: false
+        }))
+      };
+      state.bank.unshift(newSet);
+      saveBank();
+      const items = newSet.questions.map(q => ({ set: newSet, q }));
+      startSessionFromItems(items, {
+        part: 'part5', level, mode: 'instant',
+        title: `📖 My語彙ドリル（${items.length}問）`,
+        tokenLabel: usage ? `My語彙: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}` : 'My語彙ドリル'
+      });
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '📖 My辞書から出題'; }
+    }
+  }
+
+  // C-3: Quick 5-Minute Set
+  async function startQuick5MinSet() {
+    const cands = getQuick5MinBankCandidates();
+    if (cands.length >= 3) {
+      const picked = cands.slice(0, 5);
+      startSessionFromItems(picked, {
+        part: picked[0].set.part, level: state.setup.level || 700, mode: 'instant',
+        title: `⚡ 今日の5分セット（復習 ${picked.length}問）`,
+        tokenLabel: 'ローカル復習 (0 tok)'
+      });
+      showToast(`⚡ 今日の5分セットを開始しました（0 tok・${picked.length}問）`);
+      return;
+    }
+
+    const need = Math.max(1, 5 - cands.length);
+    const btn = $('btnQuick5MinSet');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> セット作成中...'; }
+    try {
+      const myWords = extractMyVocabWords(need);
+      const rec = getWeakestPartAndCat();
+      const level = state.setup.level || 700;
+      const vocabHint = myWords.length > 0
+        ? `可能なら以下のMy辞書語彙を優先して組み込んでください: ${myWords.map(w => w.word).join(', ')}`
+        : `弱点カテゴリ「${CAT_LABELS[rec.cat] || '語彙・文法ミックス'}」を中心に出題してください。`;
+      const prompt = `あなたはTOEIC L&Rテストの出題専門講師です。
+5分でサクッと解ける目標スコア「${level}点」レベルのTOEIC Part 5 短文穴埋め問題（4択）を【${need}問】作成してください。
+${vocabHint}
+
+必ず以下のJSON形式のみで返答してください:
+{
+  "questions": [
+    {
+      "targetWord": "My辞書語彙を使った場合のみその語（なければ空文字）",
+      "category": "pos" | "tense" | "prep_conj" | "vocab" | "pronoun_rel",
+      "stem": "空欄 ____ を含む英文（1文）",
+      "options": ["A", "B", "C", "D"],
+      "answerIndex": 0から3の整数,
+      "jpTranslation": "日本語訳",
+      "explanation": "簡潔な解説（2文）",
+      "distractors": ["A: 理由", "B: 理由", "C: 理由", "D: 理由"],
+      "vocab": [{ "word": "重要語", "meaning": "意味", "note": "補足" }]
+    }
+  ]
+}`;
+      const { json, usage } = await callGemini(prompt, true, 'df_quick5');
+      const qs = Array.isArray(json.questions) ? json.questions : [];
+      if (qs.length === 0) throw new Error('今日の5分セットを生成できませんでした');
+      const setId = `q5_${Date.now().toString(36)}`;
+      const newSet = {
+        id: setId, part: 'part5', level, accentPref: state.prefs.listeningAccent || 'random',
+        createdAt: new Date().toISOString(), passage: null, listening: null,
+        questions: qs.map((q, idx) => ({
+          ...q, id: `${setId}_q${idx}`, srsLevel: 0, nextReview: todayStr(), wrongCount: 0, bookmarked: false
+        }))
+      };
+      state.bank.unshift(newSet);
+      saveBank();
+      const mergedItems = [...cands, ...newSet.questions.map(q => ({ set: newSet, q }))].slice(0, 5);
+      startSessionFromItems(mergedItems, {
+        part: 'part5', level, mode: 'instant',
+        title: `⚡ 今日の5分セット（${mergedItems.length}問）`,
+        tokenLabel: usage ? `AI生成(${need}問): 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}` : '今日の5分セット'
+      });
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      if (btn) { btn.disabled = false; updateQuick5MinCard(); }
+    }
+  }
+
+  // A-3: Unified LingoFlow + DrillFlow Bundle Export & Import
+  const LF_EXTRA_KEYS = {
+    EDICT_CACHE: 'lf_edict_cache',
+    GLOSSARY: 'lf_glossary',
+    HISTORY: 'lf_history',
+    CORR_HISTORY: 'lf_corr_history',
+    ROLLBACK: 'lf_rollback_backup'
+  };
+
+  function buildLingoDrillBundlePayloadDf() {
+    const nowIso = new Date().toISOString();
+    return {
+      app: 'LingoDrillBundle',
+      version: 1,
+      exportedAt: nowIso,
+      deviceHint: detectDeviceHint(),
+      lingoflow: {
+        app: 'LingoFlow',
+        syncVersion: 1,
+        exportedAt: nowIso,
+        deviceHint: detectDeviceHint(),
+        dictionary: safeStorageGet(LF_KEYS.DICT, [], true),
+        edictCache: safeStorageGet(LF_EXTRA_KEYS.EDICT_CACHE, [], true),
+        glossary: safeStorageGet(LF_EXTRA_KEYS.GLOSSARY, [], true),
+        history: safeStorageGet(LF_EXTRA_KEYS.HISTORY, [], true),
+        corrHistory: safeStorageGet(LF_EXTRA_KEYS.CORR_HISTORY, [], true),
+        studyLog: safeStorageGet(LF_KEYS.STUDY_LOG, { dailyCounts: {}, streak: 0, lastStudyDate: '' }, true),
+        prefs: safeStorageGet(LF_KEYS.PREFS, {}, true),
+        usage: safeStorageGet(LF_KEYS.USAGE, {}, true)
+      },
+      drillflow: buildDfSyncPayload()
+    };
+  }
+
+  function exportLingoDrillBundleDf() {
+    const payload = buildLingoDrillBundlePayloadDf();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lingoflow_drillflow_bundle_${todayStr()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('📦 LingoFlow + DrillFlow 統合バックアップを書き出しました');
+  }
+
+  async function applyLingoDrillBundleDf(bundle, opts = {}) {
+    if (!bundle || typeof bundle !== 'object' || (!bundle.lingoflow && !bundle.drillflow)) {
+      throw new Error('統合バックアップの形式が不正です');
+    }
+    const ok = await dfConfirm(
+      `📦 LingoFlow + DrillFlow 統合バックアップ（${fmtDateTime(bundle.exportedAt)}）を読み込みます。\n` +
+      `両アプリのデータを一括復元します（APIキーは保持されます）。よろしいですか？`
+    );
+    if (!ok) { showToast('統合復元をキャンセルしました'); return false; }
+
+    const dfRollback = buildDfSyncPayload();
+    const lfRollback = {
+      app: 'LingoFlow',
+      exportedAt: new Date().toISOString(),
+      dictionary: safeStorageGet(LF_KEYS.DICT, [], true),
+      edictCache: safeStorageGet(LF_EXTRA_KEYS.EDICT_CACHE, [], true),
+      glossary: safeStorageGet(LF_EXTRA_KEYS.GLOSSARY, [], true),
+      history: safeStorageGet(LF_EXTRA_KEYS.HISTORY, [], true),
+      corrHistory: safeStorageGet(LF_EXTRA_KEYS.CORR_HISTORY, [], true),
+      studyLog: safeStorageGet(LF_KEYS.STUDY_LOG, {}, true),
+      prefs: safeStorageGet(LF_KEYS.PREFS, {}, true),
+      usage: safeStorageGet(LF_KEYS.USAGE, {}, true)
+    };
+    if (!safeStorageSet(DF_KEYS.ROLLBACK, dfRollback, { silent: true }) ||
+        !safeStorageSet(LF_EXTRA_KEYS.ROLLBACK, lfRollback, { silent: true })) {
+      throw new Error('復元前の退避バックアップ保存に失敗しました（容量不足）。復元を中断しました。');
+    }
+
+    if (bundle.drillflow && typeof bundle.drillflow === 'object') {
+      const dfObj = { ...bundle.drillflow, app: 'DrillFlow' };
+      await applyDfImportedJson(JSON.stringify(dfObj), { ...opts, skipTimestampCheck: true, skipRollbackSave: true });
+    }
+
+    if (bundle.lingoflow && typeof bundle.lingoflow === 'object') {
+      const lf = bundle.lingoflow;
+      const lfSteps = [];
+      if (Array.isArray(lf.dictionary)) lfSteps.push([LF_KEYS.DICT, lf.dictionary]);
+      if (Array.isArray(lf.edictCache)) lfSteps.push([LF_EXTRA_KEYS.EDICT_CACHE, lf.edictCache]);
+      if (Array.isArray(lf.glossary)) lfSteps.push([LF_EXTRA_KEYS.GLOSSARY, lf.glossary]);
+      if (Array.isArray(lf.history)) lfSteps.push([LF_EXTRA_KEYS.HISTORY, lf.history]);
+      if (Array.isArray(lf.corrHistory)) lfSteps.push([LF_EXTRA_KEYS.CORR_HISTORY, lf.corrHistory]);
+      if (lf.studyLog && typeof lf.studyLog === 'object') lfSteps.push([LF_KEYS.STUDY_LOG, lf.studyLog]);
+      if (lf.prefs && typeof lf.prefs === 'object') lfSteps.push([LF_KEYS.PREFS, lf.prefs]);
+      if (lf.usage && typeof lf.usage === 'object') lfSteps.push([LF_KEYS.USAGE, lf.usage]);
+
+      let lfFailed = false;
+      for (const [k, v] of lfSteps) {
+        if (!safeStorageSet(k, v, { silent: true })) { lfFailed = true; break; }
+      }
+      if (lfFailed) {
+        safeStorageSet(LF_KEYS.DICT, lfRollback.dictionary, { silent: true });
+        safeStorageSet(LF_EXTRA_KEYS.EDICT_CACHE, lfRollback.edictCache, { silent: true });
+        safeStorageSet(LF_EXTRA_KEYS.GLOSSARY, lfRollback.glossary, { silent: true });
+        safeStorageSet(LF_EXTRA_KEYS.HISTORY, lfRollback.history, { silent: true });
+        safeStorageSet(LF_EXTRA_KEYS.CORR_HISTORY, lfRollback.corrHistory, { silent: true });
+        safeStorageSet(LF_KEYS.STUDY_LOG, lfRollback.studyLog, { silent: true });
+        safeStorageSet(LF_KEYS.PREFS, lfRollback.prefs, { silent: true });
+        safeStorageSet(LF_KEYS.USAGE, lfRollback.usage, { silent: true });
+        state.bank = dfRollback.bank;
+        state.attempts = dfRollback.attempts;
+        state.scoreHistory = dfRollback.scoreHistory;
+        state.convHistory = dfRollback.convHistory;
+        state.prefs = dfRollback.prefs;
+        state.weakPatterns = dfRollback.weakPatterns || { article: 0, preposition: 0, inflection: 0, other: 0 };
+        safeStorageSet(DF_KEYS.BANK, state.bank, { silent: true });
+        safeStorageSet(DF_KEYS.ATTEMPTS, state.attempts, { silent: true });
+        safeStorageSet(DF_KEYS.SCORE_HIST, state.scoreHistory, { silent: true });
+        safeStorageSet(DF_KEYS.CONV_HIST, state.convHistory, { silent: true });
+        safeStorageSet(DF_KEYS.PREFS, state.prefs, { silent: true });
+        safeStorageSet(DF_KEYS.WEAK_PATTERNS, state.weakPatterns, { silent: true });
+        syncDfPrefsUI();
+        updateDfSyncUI(); updateHomeSummary(); renderBankList(); renderDashboard(); renderRpHistory();
+        throw new Error('LingoFlowデータの復元途中で容量不足が発生したため、両アプリのデータをロールバックしました。');
+      }
+    }
+
+    updateDfSyncUI(); updateHomeSummary(); renderBankList(); renderDashboard(); renderRpHistory();
+    showToast('📦 LingoFlow + DrillFlow の統合バックアップを復元しました！');
+    return true;
+  }
+
+  // Phase 2 UI bindings
+  if ($('btnStartMyVocabToeic')) $('btnStartMyVocabToeic').addEventListener('click', () => startMyVocabDrill('toeic'));
+  if ($('btnStartMyVocabInstant')) $('btnStartMyVocabInstant').addEventListener('click', () => startMyVocabDrill('instant'));
+  if ($('btnQuick5MinSet')) $('btnQuick5MinSet').addEventListener('click', startQuick5MinSet);
+  if ($('btnExportBundleJson')) $('btnExportBundleJson').addEventListener('click', exportLingoDrillBundleDf);
+  if ($('btnSyncExportBundle')) $('btnSyncExportBundle').addEventListener('click', exportLingoDrillBundleDf);
+  ['listenAccent', 'p34Accent', 'dictAccent'].forEach(id => {
+    const sel = $(id);
+    if (!sel) return;
+    sel.addEventListener('change', (e) => {
+      state.prefs.listeningAccent = e.target.value || 'random';
+      saveDfPrefs();
+      ['listenAccent', 'p34Accent', 'dictAccent'].forEach(otherId => {
+        if ($(otherId) && $(otherId) !== sel) $(otherId).value = state.prefs.listeningAccent;
+      });
+    });
+  });
+
   // ===== Init =====
   initTheme();
   updateTtsLabel();
-  state.setup.level = Number(state.prefs.targetScore || 700);
-  document.querySelectorAll('#levelPills .pill-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.level) === state.setup.level));
+  syncDfPrefsUI();
   populateInstGrammarSelect('single');
   updateHomeSummary();
   renderRpHistory();
   updateDfSyncUI();
+
+  // Phase 2 (A-1 & A-2): Deep-link URL Parameter Handler (?tab=... & ?mode=myvocab&type=...&words=...)
+  (function handleDrillFlowUrlParams() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const mode = (params.get('mode') || '').trim().toLowerCase();
+      const tab = (params.get('tab') || '').trim().toLowerCase();
+      const type = (params.get('type') || 'toeic').trim().toLowerCase();
+      const wordsRaw = (params.get('words') || '').trim();
+      const allowedTabs = ['drill', 'roleplay', 'bank', 'dashboard'];
+
+      if (mode === 'myvocab') {
+        const words = wordsRaw ? wordsRaw.split(',').map(s => s.trim()).filter(Boolean) : null;
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        setTimeout(() => startMyVocabDrill(type === 'instant' ? 'instant' : 'toeic', words), 180);
+      } else if (tab && allowedTabs.includes(tab)) {
+        switchView(tab);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
+    } catch (e) {
+      console.warn('DrillFlow URL param handler skipped:', e);
+    }
+  })();
 })();
 </script>
 </body>
