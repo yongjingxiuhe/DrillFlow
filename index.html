@@ -3879,11 +3879,190 @@
     }
   }
 
-  function stopInstantRec() {
-    if (state.instant && state.instant.rec) {
-      try { state.instant.rec.stop(); } catch {}
-      state.instant.rec = null;
+  // ===== Unified Speech Recognition Manager (Android Chrome Safe) =====
+  const SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let activeSpeechSession = null;
+
+  function formatSpeechRecError(code) {
+    switch (String(code || '')) {
+      case 'not-allowed':
+      case 'service-not-allowed':
+        return 'マイクの使用が許可されていません。Chromeのサイト設定でマイク権限を確認してください';
+      case 'audio-capture':
+        return 'マイクが見つからないか、他のアプリが使用中です';
+      case 'network':
+        return '音声認識サーバーに接続できません。通信環境・VPN設定を確認してください';
+      case 'no-speech':
+        return '音声が検出されませんでした。マイクに近づいてもう一度話してください';
+      case 'aborted':
+        return '音声認識が中断されました（通信環境・VPN・Chromeのマイク設定を確認してください）';
+      default:
+        return `音声認識エラー: ${code || 'unknown'}`;
     }
+  }
+
+  function resetSpeechButtonUI(session) {
+    if (!session || !session.btn) return;
+    session.btn.classList.remove('recording');
+    if (session.idleText !== undefined) session.btn.textContent = session.idleText;
+  }
+
+  function stopAllSpeechRecognition() {
+    if (activeSpeechSession) {
+      const s = activeSpeechSession;
+      activeSpeechSession = null;
+      s.manualStop = true;
+      if (s.startTimer) { clearTimeout(s.startTimer); s.startTimer = null; }
+      if (s.rec) {
+        try {
+          s.rec.onresult = null;
+          s.rec.onerror = null;
+          s.rec.onend = null;
+          s.rec.abort();
+        } catch {
+          try { s.rec.stop(); } catch {}
+        }
+        s.rec = null;
+      }
+      resetSpeechButtonUI(s);
+    }
+    if (state.instant) state.instant.rec = null;
+    if (state.rp) state.rp.rec = null;
+    state.dictRec = null;
+  }
+
+  function stopInstantRec() {
+    stopAllSpeechRecognition();
+  }
+
+  function startManagedSpeechRec(opts) {
+    const { btn, lang = 'en-US', recordingText = '⏹', idleText = '🎤', stateSlot = null, onResult, onStatus } = opts || {};
+    if (!SpeechRecCtor) {
+      showToast('このブラウザは音声入力に対応していません');
+      return;
+    }
+    // Toggle off if the same mic button is tapped while active (double-tap / stop guard)
+    if (activeSpeechSession && activeSpeechSession.btn === btn) {
+      stopAllSpeechRecognition();
+      return;
+    }
+    // Clean up any other active recognition session first
+    if (activeSpeechSession) {
+      stopAllSpeechRecognition();
+    }
+
+    const wasTtsBusy = ('speechSynthesis' in window) && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
+    stopAllAudio();
+
+    const session = {
+      btn,
+      lang,
+      recordingText,
+      idleText,
+      stateSlot,
+      onResult,
+      onStatus,
+      rec: null,
+      startTimer: null,
+      manualStop: false,
+      hasResult: false,
+      retried: false
+    };
+    activeSpeechSession = session;
+
+    if (btn) {
+      btn.classList.add('recording');
+      btn.textContent = recordingText;
+    }
+
+    const setSlotRef = (val) => {
+      if (stateSlot === 'rp' && state.rp) state.rp.rec = val;
+      else if (stateSlot === 'instant' && state.instant) state.instant.rec = val;
+      else if (stateSlot === 'dict') state.dictRec = val;
+    };
+
+    const launchAttempt = (delayMs) => {
+      session.startTimer = setTimeout(() => {
+        session.startTimer = null;
+        if (activeSpeechSession !== session || session.manualStop) return;
+
+        // Always create a brand-new SpeechRecognition instance (prevents Android Chrome reuse 'aborted')
+        let rec;
+        try {
+          rec = new SpeechRecCtor();
+        } catch {
+          stopAllSpeechRecognition();
+          showToast('音声認識の初期化に失敗しました');
+          return;
+        }
+        rec.lang = session.lang || 'en-US';
+        rec.interimResults = false;
+        rec.continuous = false;
+        rec.maxAlternatives = 1;
+        session.rec = rec;
+        setSlotRef(rec);
+
+        let retryingNow = false;
+
+        rec.onresult = (e) => {
+          if (activeSpeechSession !== session || session.manualStop) return;
+          session.hasResult = true;
+          const transcript = Array.from(e.results || []).map(r => r[0]?.transcript || '').join(' ').trim();
+          if (transcript && typeof session.onResult === 'function') {
+            session.onResult(transcript);
+          }
+        };
+
+        rec.onerror = (e) => {
+          if (activeSpeechSession !== session || session.manualStop) return;
+          const code = e?.error || 'unknown';
+          if (code === 'aborted') {
+            if (session.hasResult) return;
+            if (!session.retried) {
+              // Auto-retry once after short delay to recover from Android Chrome audio-focus handoff
+              session.retried = true;
+              retryingNow = true;
+              try { rec.onresult = null; rec.onerror = null; rec.onend = null; rec.abort(); } catch {}
+              session.rec = null;
+              setSlotRef(null);
+              launchAttempt(220);
+              return;
+            }
+          }
+          showToast(formatSpeechRecError(code));
+          if (typeof session.onStatus === 'function') session.onStatus('error', code);
+        };
+
+        rec.onend = () => {
+          if (retryingNow) return;
+          if (activeSpeechSession === session) {
+            activeSpeechSession = null;
+            session.rec = null;
+            setSlotRef(null);
+            resetSpeechButtonUI(session);
+          }
+        };
+
+        try {
+          rec.start();
+          if (typeof session.onStatus === 'function') session.onStatus('started');
+        } catch (err) {
+          if (!session.retried) {
+            session.retried = true;
+            retryingNow = true;
+            session.rec = null;
+            setSlotRef(null);
+            launchAttempt(220);
+          } else {
+            stopAllSpeechRecognition();
+            showToast(formatSpeechRecError('aborted'));
+          }
+        }
+      }, delayMs);
+    };
+
+    // Wait briefly after stopping TTS so Android Chrome releases audio focus cleanly
+    launchAttempt(wasTtsBusy ? 180 : 60);
   }
 
   function stopAllAudio() {
@@ -4058,28 +4237,82 @@
 
   function sleepMs(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-  // ===== Gemini API =====
+  // ===== Gemini API & Japanese-Only Language Guard =====
+  const JA_ONLY_EXPLANATION_RULE = '解説・フィードバック・アドバイス・和訳・ヒントなど日本語で記述すべき箇所は、必ず自然な日本語のみ（英語の例文・引用語・文法記号を除く）で記述すること。韓国語（ハングル）・中国語簡体字/繁体字などの他言語の語句を絶対に混入させないこと。';
+  const HANGUL_RE = /[\uAC00-\uD7AF\u1100-\u11FF\u3130-\u318F]/;
+
+  function containsHangul(val) {
+    if (typeof val === 'string') return HANGUL_RE.test(val);
+    if (Array.isArray(val)) return val.some(v => containsHangul(v));
+    if (val && typeof val === 'object') return Object.values(val).some(v => containsHangul(v));
+    return false;
+  }
+
+  async function retryFixHangulJson(obj, featureKey) {
+    try {
+      const fixPrompt = `以下のJSON内の日本語テキストに韓国語（ハングル）が混入しています。
+JSONの構造・キー名・数値・英語の設問/選択肢/例文は一切変更せず、ハングル部分だけを取り除いて自然な日本語のみに書き直した有効なJSONのみを返してください。
+
+${JSON.stringify(obj)}`;
+      const retryRes = await callGemini(fixPrompt, true, featureKey, { temperature: 0.2, _isHangulRetry: true });
+      if (retryRes && retryRes.json) {
+        if (containsHangul(retryRes.json)) {
+          console.warn('[DrillFlow] Hangul remained in JSON after retry');
+        }
+        return retryRes.json;
+      }
+    } catch (e) {
+      console.warn('[DrillFlow] Hangul JSON retry failed:', e);
+    }
+    return obj;
+  }
+
+  async function retryFixHangulText(text, featureKey) {
+    try {
+      const fixPrompt = `以下の回答テキストに韓国語（ハングル）が混入しています。
+英語の例文・引用語以外の日本語説明部分からハングルを完全に取り除き、自然な日本語のみに書き直して返してください。
+
+${text}`;
+      const retryRes = await callGemini(fixPrompt, false, featureKey, { temperature: 0.2, _isHangulRetry: true });
+      if (retryRes && retryRes.text && retryRes.text.trim()) {
+        if (containsHangul(retryRes.text)) {
+          console.warn('[DrillFlow] Hangul remained in text after retry');
+        }
+        return retryRes.text;
+      }
+    } catch (e) {
+      console.warn('[DrillFlow] Hangul text retry failed:', e);
+    }
+    return text;
+  }
+
   async function callGemini(prompt, expectJson = true, featureKey = 'df_toeic', opts = {}) {
     const apiKey = getApiKey();
     if (!apiKey) { openSettings(); throw new Error('先に設定画面から Gemini APIキー を登録してください。'); }
     const model = getActiveModel();
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const timeoutMs = Number(opts.timeoutMs || (featureKey === 'df_mock' ? 120000 : 60000));
+    const temperature = typeof opts.temperature === 'number' ? opts.temperature : 0.3;
     const { controller, cleanup } = createManagedAbort(timeoutMs);
+
+    const reqBody = {
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      safetySettings: GEMINI_SAFETY_SETTINGS,
+      generationConfig: {
+        temperature,
+        ...(expectJson ? { responseMimeType: 'application/json' } : {})
+      }
+    };
+    if (featureKey !== null) {
+      reqBody.systemInstruction = { parts: [{ text: JA_ONLY_EXPLANATION_RULE }] };
+    }
 
     let res;
     try {
       res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          safetySettings: GEMINI_SAFETY_SETTINGS,
-          generationConfig: {
-            temperature: 0.4,
-            ...(expectJson ? { responseMimeType: 'application/json' } : {})
-          }
-        }),
+        body: JSON.stringify(reqBody),
         signal: controller.signal
       });
     } catch (err) {
@@ -4122,9 +4355,20 @@
     }
     const usage = data?.usageMetadata || null;
     if (featureKey) recordSharedUsage(featureKey, usage);
-    if (!expectJson) return { text: rawText, usage };
-    try { return { json: parseGeminiJson(rawText), usage }; }
+    if (!expectJson) {
+      let outText = rawText;
+      if (!opts._isHangulRetry && featureKey !== null && containsHangul(outText)) {
+        outText = await retryFixHangulText(outText, featureKey);
+      }
+      return { text: outText, usage };
+    }
+    let parsedJson;
+    try { parsedJson = parseGeminiJson(rawText); }
     catch { throw new Error('AIの応答を解析できませんでした。もう一度お試しください。'); }
+    if (!opts._isHangulRetry && featureKey !== null && containsHangul(parsedJson)) {
+      parsedJson = await retryFixHangulJson(parsedJson, featureKey);
+    }
+    return { json: parsedJson, usage };
   }
 
   async function callGeminiChat(systemText, messages, expectJson = false, featureKey = 'df_qa', opts = {}) {
@@ -4142,11 +4386,11 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemText }] },
+          systemInstruction: { parts: [{ text: `${systemText}\n\n【言語制約】${JA_ONLY_EXPLANATION_RULE}` }] },
           contents,
           safetySettings: GEMINI_SAFETY_SETTINGS,
           generationConfig: {
-            temperature: 0.45,
+            temperature: typeof opts.temperature === 'number' ? opts.temperature : 0.3,
             ...(expectJson ? { responseMimeType: 'application/json' } : {})
           }
         }),
@@ -4190,9 +4434,19 @@
       }
     }
     if (featureKey) recordSharedUsage(featureKey, data?.usageMetadata || null);
-    if (!expectJson) return rawText;
-    try { return parseGeminiJson(rawText); }
+    if (!expectJson) {
+      if (!opts._isHangulRetry && containsHangul(rawText)) {
+        return await retryFixHangulText(rawText, featureKey);
+      }
+      return rawText;
+    }
+    let parsedChat;
+    try { parsedChat = parseGeminiJson(rawText); }
     catch { throw new Error('会話応答のJSON解析に失敗しました。もう一度送信してください。'); }
+    if (!opts._isHangulRetry && containsHangul(parsedChat)) {
+      parsedChat = await retryFixHangulJson(parsedChat, featureKey);
+    }
+    return parsedChat;
   }
 
   // ===== Navigation =====
@@ -4828,9 +5082,11 @@ ${catInst}
       qTimerArmed: {},
       audioCompletedSets: new Set(),
       graded: false,
-      showP2Text: false,
+      qScriptVisible: {},
+      qAutoRevealed: {},
+      setScriptVisible: {},
+      setAutoRevealed: {},
       showP1Hint: true,
-      showListenScript: false,
       totalStartTs: Date.now(),
       qStartTs: null,
       qaMap: {}
@@ -5067,7 +5323,7 @@ ${catInst}
 
       $('listenStatusLine').textContent = `🔊 再生中 (${i + 1}/${script.length}): ${line.speaker || 'Speaker'} [${acc.tag}]`;
       rows.forEach((r, rIdx) => r.classList.toggle('speaking', rIdx === i));
-      if (rows[i] && s.showListenScript) rows[i].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (rows[i] && getListenScriptVisible(s, curSet.id)) rows[i].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
       const r = await speakUtteranceAsync(line.text, { locale, pitch, speakerIndex: spkIdx });
       if (myId !== state.audioPlayId) return;
@@ -5152,10 +5408,46 @@ ${catInst}
   $('btnPreRead15').addEventListener('click', () => startPreReadingCountdown(15));
   $('btnPreRead20').addEventListener('click', () => startPreReadingCountdown(20));
 
+  function getP12ScriptVisible(s, idx) {
+    if (!s || !s.qScriptVisible) return false;
+    return typeof s.qScriptVisible[idx] === 'boolean' ? s.qScriptVisible[idx] : false;
+  }
+
+  function getListenScriptVisible(s, setId) {
+    if (!s || !s.setScriptVisible || !setId) return false;
+    return typeof s.setScriptVisible[setId] === 'boolean' ? s.setScriptVisible[setId] : false;
+  }
+
+  function autoRevealScriptOnce(s, idx) {
+    if (!s || !s.items[idx]) return;
+    const item = s.items[idx];
+    const part = item.set.part;
+    if (part === 'part1' || part === 'part2') {
+      if (!s.qAutoRevealed[idx]) {
+        s.qAutoRevealed[idx] = true;
+        if (typeof s.qScriptVisible[idx] !== 'boolean') {
+          s.qScriptVisible[idx] = true;
+        }
+      }
+    } else if (part === 'part3' || part === 'part4') {
+      const setId = item.set.id;
+      if (setId && !s.setAutoRevealed[setId]) {
+        s.setAutoRevealed[setId] = true;
+        if (typeof s.setScriptVisible[setId] !== 'boolean') {
+          s.setScriptVisible[setId] = true;
+        }
+      }
+    }
+  }
+
   $('btnToggleP2Text').addEventListener('click', () => {
-    if (!state.session) return;
-    state.session.showP2Text = !state.session.showP2Text;
-    if (state.session.showP2Text) {
+    const s = state.session;
+    if (!s) return;
+    const idx = s.index;
+    const next = !getP12ScriptVisible(s, idx);
+    s.qScriptVisible[idx] = next;
+    s.qAutoRevealed[idx] = true;
+    if (next) {
       $('btnToggleP2Text').classList.remove('highlight-attention');
       armCurrentQuestionTimer(false);
     }
@@ -5163,9 +5455,14 @@ ${catInst}
   });
 
   $('btnToggleListenScript').addEventListener('click', () => {
-    if (!state.session) return;
-    state.session.showListenScript = !state.session.showListenScript;
-    if (state.session.showListenScript) {
+    const s = state.session;
+    if (!s) return;
+    const setId = s.items[s.index]?.set?.id;
+    if (!setId) return;
+    const next = !getListenScriptVisible(s, setId);
+    s.setScriptVisible[setId] = next;
+    s.setAutoRevealed[setId] = true;
+    if (next) {
       $('btnToggleListenScript').classList.remove('highlight-attention');
       armCurrentQuestionTimer(true);
     }
@@ -5189,7 +5486,6 @@ ${catInst}
         commitCurrentQTime();
         stopAllAudio();
         s.index = idx;
-        s.showP2Text = false;
         renderCurrentQuestion();
       });
       wrap.appendChild(btn);
@@ -5239,7 +5535,8 @@ ${catInst}
       }
 
       const allAnsweredOrGraded = s.graded || (s.mode === 'instant' && s.answers[s.index] !== undefined);
-      const showScript = s.showListenScript || allAnsweredOrGraded;
+      if (allAnsweredOrGraded) autoRevealScriptOnce(s, s.index);
+      const showScript = getListenScriptVisible(s, cur.set.id);
       $('btnToggleListenScript').textContent = showScript ? '📄 スクリプトを隠す' : '📄 スクリプト表示';
       $('btnToggleListenScript').classList.toggle('active', showScript);
 
@@ -5421,7 +5718,8 @@ ${catInst}
       $('btnToggleP1Hint').classList.toggle('active', showHint);
     }
     $('part2AudioWrap').style.display = isAudioChoice ? 'block' : 'none';
-    const showP2Script = !isAudioChoice || isRevealed || s.showP2Text;
+    if (isAudioChoice && isRevealed) autoRevealScriptOnce(s, idx);
+    const showP2Script = !isAudioChoice || getP12ScriptVisible(s, idx);
     if (isAudioChoice) {
       $('btnPlayP2').textContent = isP1 ? '▶️ (A)(B)(C)(D)の4択を再生' : '▶️ 質問＋(A)(B)(C)を再生';
       $('p2StatusLine').textContent = isP1
@@ -5571,8 +5869,10 @@ ${catInst}
       const hasEv = !!q.evidenceQuote && (state.session.items[idx].set.passage || state.session.items[idx].set.listening);
       jumpBtn.style.display = hasEv ? 'inline-flex' : 'none';
       jumpBtn.onclick = () => {
-        if (state.session.items[idx].set.listening && !state.session.showListenScript) {
-          state.session.showListenScript = true;
+        if (state.session.items[idx].set.listening && !getListenScriptVisible(state.session, state.session.items[idx].set.id)) {
+          const sid = state.session.items[idx].set.id;
+          state.session.setScriptVisible[sid] = true;
+          state.session.setAutoRevealed[sid] = true;
           renderPassageOrListeningPane();
         }
         if ((state.session.items[idx].set.passage2 || state.session.items[idx].set.passage3) && state.session.docView !== 'both') {
@@ -5760,13 +6060,13 @@ ${catInst}
 
   $('btnPrevQ').addEventListener('click', () => {
     if (!state.session || state.session.index <= 0) return;
-    commitCurrentQTime(); stopAllAudio(); state.session.index--; state.session.showP2Text = false; renderCurrentQuestion();
+    commitCurrentQTime(); stopAllAudio(); state.session.index--; renderCurrentQuestion();
   });
   $('btnNextQ').addEventListener('click', () => {
     if (!state.session) return;
     commitCurrentQTime(); stopAllAudio();
     if (state.session.index < state.session.items.length - 1) {
-      state.session.index++; state.session.showP2Text = false; renderCurrentQuestion(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      state.session.index++; renderCurrentQuestion(); window.scrollTo({ top: 0, behavior: 'smooth' });
     } else showSessionSummary();
   });
   $('btnFinishTest').addEventListener('click', async () => {
@@ -6178,27 +6478,18 @@ For EVERY user message (or when starting the conversation), respond ONLY with va
   });
 
   // Voice Input for Roleplay
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   $('btnRpMic').addEventListener('click', () => {
-    if (!SpeechRec) { showToast('このブラウザは音声入力に対応していません'); return; }
-    if (state.rp.rec) { state.rp.rec.stop(); return; }
-    stopAllAudio();
-    const rec = new SpeechRec();
-    rec.lang = state.rp.active?.accent || 'en-US';
-    rec.interimResults = false;
-    rec.continuous = false;
-    state.rp.rec = rec;
-    const btn = $('btnRpMic');
-    btn.classList.add('recording');
-    btn.textContent = '⏹';
-    rec.onresult = (e) => {
-      const transcript = Array.from(e.results).map(r => r[0].transcript).join(' ');
-      $('rpUserInput').value = transcript;
-      showToast('音声を認識しました。確認して送信してください');
-    };
-    rec.onerror = (e) => showToast('音声認識エラー: ' + e.error);
-    rec.onend = () => { state.rp.rec = null; btn.classList.remove('recording'); btn.textContent = '🎤'; };
-    rec.start();
+    startManagedSpeechRec({
+      btn: $('btnRpMic'),
+      lang: state.rp.active?.accent || 'en-US',
+      recordingText: '⏹',
+      idleText: '🎤',
+      stateSlot: 'rp',
+      onResult: (transcript) => {
+        $('rpUserInput').value = transcript;
+        showToast('音声を認識しました。確認して送信してください');
+      }
+    });
   });
 
   // Finish Roleplay & Generate Summary Report
@@ -6287,7 +6578,7 @@ ${transcript}
 
   $('btnExitRoleplay').addEventListener('click', () => {
     stopAllAudio();
-    if (state.rp.rec) state.rp.rec.stop();
+    stopAllSpeechRecognition();
     state.rp.active = null;
     $('rpChatPanel').style.display = 'none';
     $('rpSetupPanel').style.display = 'block';
@@ -7167,22 +7458,17 @@ ${transcript}
   }
 
   $('btnInstMic').addEventListener('click', () => {
-    if (!SpeechRec) { showToast('このブラウザは音声入力に対応していません'); return; }
-    if (state.instant.rec) { state.instant.rec.stop(); return; }
-    stopAllAudio();
-    const rec = new SpeechRec();
-    rec.lang = 'en-US';
-    rec.interimResults = false;
-    state.instant.rec = rec;
-    const btn = $('btnInstMic');
-    btn.classList.add('recording'); btn.textContent = '⏹';
-    rec.onresult = (e) => {
-      $('instUserInput').value = Array.from(e.results).map(r => r[0].transcript).join(' ');
-      showToast('音声を入力しました');
-    };
-    rec.onerror = (e) => showToast('音声認識エラー: ' + e.error);
-    rec.onend = () => { state.instant.rec = null; btn.classList.remove('recording'); btn.textContent = '🎤'; };
-    rec.start();
+    startManagedSpeechRec({
+      btn: $('btnInstMic'),
+      lang: 'en-US',
+      recordingText: '⏹',
+      idleText: '🎤',
+      stateSlot: 'instant',
+      onResult: (transcript) => {
+        $('instUserInput').value = transcript;
+        showToast('音声を入力しました');
+      }
+    });
   });
 
   function appendInstantMyVocabBar(feedbackArea, targetWord, canPromote) {
@@ -7242,16 +7528,17 @@ ${transcript}
 日本語のお題: ${it.jp}
 模範解答例: ${it.modelAnswer}
 学習者の解答: ${ans}
+注意: ${JA_ONLY_EXPLANATION_RULE}
 
 必ず以下のJSON形式のみで返答してください:
 {
   "verdict": "pass" | "partial" | "fail",
   "score": 0から100の整数,
   "naturalVersion": "学習者の表現を活かした最も自然な英語",
-  "comment": "良かった点と改善点の簡潔な日本語解説（2〜3文）"
+  "comment": "良かった点と改善点の簡潔な日本語解説（2〜3文・日本語のみ）"
 }`;
     try {
-      const { json } = await callGemini(prompt, true, 'df_instant');
+      const { json } = await callGemini(prompt, true, 'df_instant', { temperature: 0.25 });
       const v = json.verdict || (json.score >= 80 ? 'pass' : (json.score >= 55 ? 'partial' : 'fail'));
       if (v === 'pass') state.instant.passed++;
       recordSharedStudy(1);
@@ -7429,40 +7716,29 @@ ${transcript}
   });
 
   $('btnInstSpeakRec').addEventListener('click', () => {
-    if (!SpeechRec) { showToast('このブラウザは音声認識に対応していません'); return; }
-    if (state.instant.rec) { state.instant.rec.stop(); return; }
-    stopAllAudio();
     const target = state.instant.currentTargetEn || '';
-    const rec = new SpeechRec();
-    rec.lang = 'en-US';
-    rec.interimResults = false;
-    state.instant.rec = rec;
-    const btn = $('btnInstSpeakRec');
-    btn.classList.add('recording');
-    btn.textContent = '⏹ 録音中...';
-    rec.onresult = (e) => {
-      const spoken = Array.from(e.results).map(r => r[0].transcript).join(' ');
-      const res = calcSpeechMatch(target, spoken);
-      const badgeColor = res.score >= 85 ? 'var(--success)' : (res.score >= 60 ? 'var(--warning)' : 'var(--danger)');
-      $('instSpeakResultArea').innerHTML = `
-        <div class="shadow-check-box" style="display:flex;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-            <strong style="color:${badgeColor};">🎯 発話一致度: ${res.score}% (${res.matched}/${res.total}語)</strong>
-            <span style="font-size:0.72rem; color:var(--text-muted);">緑=一致 / 赤下線=要練習</span>
-          </div>
-          <div style="font-size:0.92rem; line-height:1.7;">${res.tokensHtml}</div>
-          <div style="font-size:0.76rem; color:var(--text-muted);">認識結果: ${escapeHtml(spoken)}</div>
-        </div>`;
-      recordSharedStudy(1);
-      showToast(`✅ 発話チェック完了（一致度 ${res.score}%）`);
-    };
-    rec.onerror = (e) => showToast('音声認識エラー: ' + e.error);
-    rec.onend = () => {
-      state.instant.rec = null;
-      btn.classList.remove('recording');
-      btn.textContent = '🎤 発話を録音チェック';
-    };
-    rec.start();
+    startManagedSpeechRec({
+      btn: $('btnInstSpeakRec'),
+      lang: 'en-US',
+      recordingText: '⏹ 録音中...',
+      idleText: '🎤 発話を録音チェック',
+      stateSlot: 'instant',
+      onResult: (spoken) => {
+        const res = calcSpeechMatch(target, spoken);
+        const badgeColor = res.score >= 85 ? 'var(--success)' : (res.score >= 60 ? 'var(--warning)' : 'var(--danger)');
+        $('instSpeakResultArea').innerHTML = `
+          <div class="shadow-check-box" style="display:flex;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong style="color:${badgeColor};">🎯 発話一致度: ${res.score}% (${res.matched}/${res.total}語)</strong>
+              <span style="font-size:0.72rem; color:var(--text-muted);">緑=一致 / 赤下線=要練習</span>
+            </div>
+            <div style="font-size:0.92rem; line-height:1.7;">${res.tokensHtml}</div>
+            <div style="font-size:0.76rem; color:var(--text-muted);">認識結果: ${escapeHtml(spoken)}</div>
+          </div>`;
+        recordSharedStudy(1);
+        showToast(`✅ 発話チェック完了（一致度 ${res.score}%）`);
+      }
+    });
   });
 
   $('btnInstNext').addEventListener('click', () => { state.instant.index++; renderInstantItem(); });
@@ -7609,38 +7885,36 @@ ${transcript}
       const chkBtn = card.querySelector('.btn-dl-check');
       if (chkBtn) {
         chkBtn.addEventListener('click', () => {
-          if (!SpeechRec) { showToast('このブラウザは音声認識に対応していません'); return; }
-          if (state.dictRec) { state.dictRec.stop(); return; }
-          stopAllAudio();
-          const rec = new SpeechRec();
           const isF = String(line.gender || '').toUpperCase() === 'F';
-          rec.lang = resolveListeningAccent(d.data.accent, idx + (isF ? 1 : 0)).locale;
-          rec.interimResults = false;
-          state.dictRec = rec;
-          chkBtn.classList.add('recording');
-          chkBtn.textContent = '⏹ 録音中';
-          $('dictStatusLine').textContent = `🎤 聞き取り中: 「${line.text.slice(0, 42)}...」を発声してください`;
-          rec.onresult = (e) => {
-            const spoken = Array.from(e.results).map(r => r[0].transcript).join(' ');
-            const res = calcSpeechMatch(line.text, spoken);
-            const resBox = $(`shadowCheck-${idx}`);
-            if (resBox) {
-              resBox.style.display = 'flex';
-              const badgeColor = res.score >= 85 ? 'var(--success)' : (res.score >= 60 ? 'var(--warning)' : 'var(--danger)');
-              resBox.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                  <strong style="color:${badgeColor};">🎯 発話一致度: ${res.score}% (${res.matched}/${res.total}語)</strong>
-                  <span style="font-size:0.72rem; color:var(--text-muted);">緑=一致 / 赤下線=要練習</span>
-                </div>
-                <div style="line-height:1.6;">${res.tokensHtml}</div>
-                <div style="font-size:0.74rem; color:var(--text-muted);">認識結果: ${escapeHtml(spoken)}</div>`;
+          startManagedSpeechRec({
+            btn: chkBtn,
+            lang: resolveListeningAccent(d.data.accent, idx + (isF ? 1 : 0)).locale,
+            recordingText: '⏹ 録音中',
+            idleText: '🎤 発話',
+            stateSlot: 'dict',
+            onStatus: (st) => {
+              if (st === 'started') {
+                $('dictStatusLine').textContent = `🎤 聞き取り中: 「${line.text.slice(0, 42)}...」を発声してください`;
+              }
+            },
+            onResult: (spoken) => {
+              const res = calcSpeechMatch(line.text, spoken);
+              const resBox = $(`shadowCheck-${idx}`);
+              if (resBox) {
+                resBox.style.display = 'flex';
+                const badgeColor = res.score >= 85 ? 'var(--success)' : (res.score >= 60 ? 'var(--warning)' : 'var(--danger)');
+                resBox.innerHTML = `
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <strong style="color:${badgeColor};">🎯 発話一致度: ${res.score}% (${res.matched}/${res.total}語)</strong>
+                    <span style="font-size:0.72rem; color:var(--text-muted);">緑=一致 / 赤下線=要練習</span>
+                  </div>
+                  <div style="line-height:1.6;">${res.tokensHtml}</div>
+                  <div style="font-size:0.74rem; color:var(--text-muted);">認識結果: ${escapeHtml(spoken)}</div>`;
+              }
+              recordSharedStudy(1);
+              $('dictStatusLine').textContent = `✅ 発話チェック完了（一致度 ${res.score}%）`;
             }
-            recordSharedStudy(1);
-            $('dictStatusLine').textContent = `✅ 発話チェック完了（一致度 ${res.score}%）`;
-          };
-          rec.onerror = (e) => showToast('音声認識エラー: ' + e.error);
-          rec.onend = () => { state.dictRec = null; chkBtn.classList.remove('recording'); chkBtn.textContent = '🎤 発話'; };
-          rec.start();
+          });
         });
       }
       card.querySelector('.btn-dl-svx').addEventListener('click', () => openLingoFlowSyntax(line.text, line.jp));
@@ -7721,7 +7995,7 @@ ${transcript}
 
   $('btnExitDictation').addEventListener('click', () => {
     stopAllAudio();
-    if (state.dictRec) state.dictRec.stop();
+    stopAllSpeechRecognition();
     $('dictStage').style.display = 'none';
     $('dictSetupPanel').style.display = 'block';
   });
@@ -8017,6 +8291,7 @@ ${transcript}
       if (m.type === 'attributes' && m.attributeName === 'class') {
         if (m.target.classList.contains('show')) {
           hideSelectionPopup();
+          stopAllSpeechRecognition();
         }
         syncModalBodyLock();
       }
@@ -8029,9 +8304,7 @@ ${transcript}
   function cleanupDfOnPageExit() {
     abortAllPendingRequests();
     stopAllAudio();
-    stopInstantRec();
-    if (state.rp && state.rp.rec) { try { state.rp.rec.stop(); } catch {} state.rp.rec = null; }
-    if (state.dictRec) { try { state.dictRec.stop(); } catch {} state.dictRec = null; }
+    stopAllSpeechRecognition();
   }
   window.addEventListener('pagehide', cleanupDfOnPageExit);
   window.addEventListener('beforeunload', cleanupDfOnPageExit);
