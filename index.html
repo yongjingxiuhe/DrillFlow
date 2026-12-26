@@ -369,7 +369,8 @@
   .mini-btn:hover { color: var(--primary); border-color: var(--primary); }
   .mini-btn.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
   .mini-btn.bookmarked { background: var(--warning-soft); color: var(--warning); border-color: var(--warning); }
-  .mini-btn.recording { background: var(--danger); color: #fff; border-color: var(--danger); animation: pulse 1.1s infinite; }
+  .mini-btn.recording, .btn-primary.recording { background: var(--danger); color: #fff; border-color: var(--danger); animation: pulse 1.1s infinite; }
+  .mini-btn.transcribing, .btn-primary.transcribing { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); opacity: 0.9; cursor: wait; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
 
   /* Setup Grid */
@@ -3713,8 +3714,8 @@
   // ===== LingoFlow Shared Storage Helpers =====
   function getApiKey() { return (localStorage.getItem(LF_KEYS.API_KEY) || '').trim(); }
   function getActiveModel() {
-    const m = localStorage.getItem(LF_KEYS.MODEL) || 'gemini-3.5-flash-lite';
-    if (m === 'custom') return (localStorage.getItem(LF_KEYS.CUSTOM_MODEL) || 'gemini-3.5-flash-lite').trim();
+    const m = (localStorage.getItem(LF_KEYS.MODEL) || '').trim() || 'gemini-3.5-flash-lite';
+    if (m === 'custom') return (localStorage.getItem(LF_KEYS.CUSTOM_MODEL) || '').trim() || 'gemini-3.5-flash-lite';
     return m;
   }
   function getLfPrefs() { return { ttsRate: 1.0, dailyGoal: 10, ...loadJson(LF_KEYS.PREFS, {}) }; }
@@ -3879,8 +3880,10 @@
     }
   }
 
-  // ===== Unified Speech Recognition Manager (Android Chrome Safe) =====
+  // ===== Unified Speech Recognition & MediaRecorder->Gemini STT Manager (Android Chrome Safe) =====
   const SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const isAndroidBrowser = /Android/i.test(navigator.userAgent || '');
+  let preferMediaRecorderStt = isAndroidBrowser || !SpeechRecCtor;
   let activeSpeechSession = null;
 
   function formatSpeechRecError(code) {
@@ -3901,10 +3904,95 @@
     }
   }
 
+  function formatMediaMicError(err) {
+    const name = String(err?.name || '');
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+      return 'マイクの使用が許可されていません。Chromeのサイト設定でマイク権限を許可してください';
+    }
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      return 'マイクが見つかりません。端末のマイク設定を確認してください';
+    }
+    if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') {
+      return 'マイクが他のアプリで使用中か、起動できませんでした';
+    }
+    return `マイクの起動に失敗しました: ${err?.message || name || 'unknown'}`;
+  }
+
+  function canUseMediaRecorderStt() {
+    return !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function' && typeof MediaRecorder !== 'undefined');
+  }
+
+  function pickSupportedAudioMimeType() {
+    if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+    const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+    for (const mime of candidates) {
+      try {
+        if (MediaRecorder.isTypeSupported(mime)) return mime;
+      } catch {}
+    }
+    return '';
+  }
+
+  function formatRecElapsed(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const mm = Math.floor(s / 60);
+    const ss = String(s % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const res = String(reader.result || '');
+        const comma = res.indexOf(',');
+        if (comma >= 0) resolve(res.slice(comma + 1));
+        else reject(new Error('音声データのBase64変換に失敗しました'));
+      };
+      reader.onerror = () => reject(new Error('音声データの読み込みに失敗しました'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function buildSttPrompt(lang) {
+    const code = String(lang || 'en-US').trim();
+    const low = code.toLowerCase();
+    let langHint = 'English';
+    if (low.startsWith('ja')) langHint = 'Japanese';
+    else if (low.startsWith('zh')) langHint = 'Chinese';
+    else if (low.startsWith('en')) langHint = `English (${code})`;
+    else if (code) langHint = code;
+
+    return `Transcribe the spoken audio accurately in ${langHint}.
+Rules:
+- Output ONLY the raw transcribed text with standard punctuation.
+- Do NOT include any explanations, translations, labels, markdown, or surrounding quotation marks.
+- If the audio is silent, contains only background noise, or has no intelligible speech, output exactly: [[SILENT]]`;
+  }
+
+  function releaseMediaStream(stream) {
+    if (!stream) return;
+    try { stream.getTracks().forEach(t => { try { t.stop(); } catch {} }); } catch {}
+  }
+
+  function clearSpeechSessionTimers(session) {
+    if (!session) return;
+    if (session.startTimer) { clearTimeout(session.startTimer); session.startTimer = null; }
+    if (session.timerId) { clearInterval(session.timerId); session.timerId = null; }
+    if (session.maxTimerId) { clearTimeout(session.maxTimerId); session.maxTimerId = null; }
+  }
+
   function resetSpeechButtonUI(session) {
     if (!session || !session.btn) return;
-    session.btn.classList.remove('recording');
+    session.btn.classList.remove('recording', 'transcribing');
+    session.btn.disabled = false;
     if (session.idleText !== undefined) session.btn.textContent = session.idleText;
+  }
+
+  function setSpeechSlotRef(stateSlot, val) {
+    if (stateSlot === 'rp' && state.rp) state.rp.rec = val;
+    else if (stateSlot === 'instant' && state.instant) state.instant.rec = val;
+    else if (stateSlot === 'dict') state.dictRec = val;
   }
 
   function stopAllSpeechRecognition() {
@@ -3912,7 +4000,7 @@
       const s = activeSpeechSession;
       activeSpeechSession = null;
       s.manualStop = true;
-      if (s.startTimer) { clearTimeout(s.startTimer); s.startTimer = null; }
+      clearSpeechSessionTimers(s);
       if (s.rec) {
         try {
           s.rec.onresult = null;
@@ -3923,6 +4011,19 @@
           try { s.rec.stop(); } catch {}
         }
         s.rec = null;
+      }
+      if (s.mediaRecorder) {
+        try {
+          s.mediaRecorder.ondataavailable = null;
+          s.mediaRecorder.onerror = null;
+          s.mediaRecorder.onstop = null;
+          if (s.mediaRecorder.state !== 'inactive') s.mediaRecorder.stop();
+        } catch {}
+        s.mediaRecorder = null;
+      }
+      if (s.mediaStream) {
+        releaseMediaStream(s.mediaStream);
+        s.mediaStream = null;
       }
       resetSpeechButtonUI(s);
     }
@@ -3935,18 +4036,207 @@
     stopAllSpeechRecognition();
   }
 
+  function finishActiveMediaRecording() {
+    const s = activeSpeechSession;
+    if (!s || s.mode !== 'mediarecorder' || s.transcribing) return;
+    clearSpeechSessionTimers(s);
+    if (s.mediaRecorder && s.mediaRecorder.state !== 'inactive') {
+      try {
+        s.mediaRecorder.stop();
+      } catch {
+        stopAllSpeechRecognition();
+        showToast('録音の停止に失敗しました。もう一度お試しください');
+      }
+    } else {
+      stopAllSpeechRecognition();
+    }
+  }
+
+  async function transcribeAudioWithGemini(blob, rawMime, lang) {
+    const base64Audio = await blobToBase64(blob);
+    const apiMime = String(rawMime || blob.type || 'audio/webm').split(';')[0].trim().toLowerCase() || 'audio/webm';
+    const prompt = buildSttPrompt(lang);
+    const { text } = await callGemini(prompt, false, 'df_stt', {
+      extraParts: [{ inline_data: { mime_type: apiMime, data: base64Audio } }],
+      temperature: 0.1,
+      timeoutMs: 45000,
+      skipSystemInstruction: true,
+      _isHangulRetry: true
+    });
+    let cleaned = String(text || '').trim();
+    cleaned = cleaned.replace(/^```[a-z]*\s*/i, '').replace(/\s*```$/i, '').trim();
+    if ((cleaned.startsWith('"') && cleaned.endsWith('"')) || (cleaned.startsWith("'") && cleaned.endsWith("'"))) {
+      cleaned = cleaned.slice(1, -1).trim();
+    }
+    if (!cleaned || /^\[\[?SILENT\]?\]$/i.test(cleaned)) return '';
+    return cleaned;
+  }
+
+  async function startMediaRecorderSession(session) {
+    if (!getApiKey()) {
+      if (activeSpeechSession === session) activeSpeechSession = null;
+      resetSpeechButtonUI(session);
+      showToast('Gemini APIキーが未設定です。設定画面からAPIキーを登録してください');
+      openSettings();
+      return;
+    }
+    if (!canUseMediaRecorderStt()) {
+      if (activeSpeechSession === session) activeSpeechSession = null;
+      resetSpeechButtonUI(session);
+      showToast('この環境ではマイク録音を利用できません（HTTPS接続・対応ブラウザを確認してください）');
+      return;
+    }
+
+    session.mode = 'mediarecorder';
+    session.chunks = [];
+
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      if (activeSpeechSession === session) activeSpeechSession = null;
+      setSpeechSlotRef(session.stateSlot, null);
+      resetSpeechButtonUI(session);
+      showToast(formatMediaMicError(err));
+      if (typeof session.onStatus === 'function') session.onStatus('error', err?.name || 'mic_error');
+      return;
+    }
+
+    if (activeSpeechSession !== session || session.manualStop) {
+      releaseMediaStream(stream);
+      return;
+    }
+
+    const chosenMime = pickSupportedAudioMimeType();
+    let mr;
+    try {
+      mr = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+    } catch {
+      try {
+        mr = new MediaRecorder(stream);
+      } catch (err) {
+        releaseMediaStream(stream);
+        if (activeSpeechSession === session) activeSpeechSession = null;
+        setSpeechSlotRef(session.stateSlot, null);
+        resetSpeechButtonUI(session);
+        showToast(`録音機能の初期化に失敗しました: ${err?.message || 'unknown'}`);
+        return;
+      }
+    }
+
+    session.mediaStream = stream;
+    session.mediaRecorder = mr;
+    session.startedAt = Date.now();
+    setSpeechSlotRef(session.stateSlot, mr);
+
+    if (session.btn) {
+      session.btn.classList.remove('transcribing');
+      session.btn.classList.add('recording');
+      session.btn.disabled = false;
+      session.btn.textContent = '⏹ 0:00';
+    }
+
+    session.timerId = setInterval(() => {
+      if (activeSpeechSession !== session || session.manualStop || session.transcribing) return;
+      const elapsed = Math.floor((Date.now() - session.startedAt) / 1000);
+      if (session.btn) session.btn.textContent = `⏹ ${formatRecElapsed(elapsed)}`;
+    }, 500);
+
+    session.maxTimerId = setTimeout(() => {
+      if (activeSpeechSession === session && !session.manualStop && !session.transcribing) {
+        showToast('録音時間が90秒に達したため文字起こしを開始します');
+        finishActiveMediaRecording();
+      }
+    }, 90000);
+
+    mr.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) session.chunks.push(e.data);
+    };
+
+    mr.onerror = () => {
+      if (activeSpeechSession !== session || session.manualStop) return;
+      stopAllSpeechRecognition();
+      showToast('録音中にエラーが発生しました。もう一度お試しください');
+      if (typeof session.onStatus === 'function') session.onStatus('error', 'recorder_error');
+    };
+
+    mr.onstop = async () => {
+      clearSpeechSessionTimers(session);
+      releaseMediaStream(session.mediaStream);
+      session.mediaStream = null;
+      session.mediaRecorder = null;
+      setSpeechSlotRef(session.stateSlot, null);
+
+      if (session.manualStop) {
+        resetSpeechButtonUI(session);
+        return;
+      }
+
+      const rawMime = mr.mimeType || chosenMime || 'audio/webm';
+      const blob = new Blob(session.chunks, { type: rawMime });
+      const durationMs = Date.now() - (session.startedAt || Date.now());
+
+      if (blob.size < 400 || durationMs < 300) {
+        if (activeSpeechSession === session) activeSpeechSession = null;
+        resetSpeechButtonUI(session);
+        showToast('音声が短すぎるか無音でした。話し終えてから ⏹ ボタンをタップしてください');
+        if (typeof session.onStatus === 'function') session.onStatus('error', 'no-speech');
+        return;
+      }
+
+      session.transcribing = true;
+      if (session.btn) {
+        session.btn.classList.remove('recording');
+        session.btn.classList.add('transcribing');
+        session.btn.disabled = true;
+        session.btn.textContent = '⏳ 変換中...';
+      }
+      if (typeof session.onStatus === 'function') session.onStatus('transcribing');
+
+      try {
+        const transcript = await transcribeAudioWithGemini(blob, rawMime, session.lang);
+        if (session.manualStop) return;
+        if (!transcript) {
+          showToast('音声が検出されませんでした（無音）。マイクに近づいてもう一度話してください');
+          if (typeof session.onStatus === 'function') session.onStatus('error', 'no-speech');
+        } else if (typeof session.onResult === 'function') {
+          session.onResult(transcript);
+        }
+      } catch (err) {
+        if (!session.manualStop) {
+          showToast(err?.message || '文字起こし中に通信エラーが発生しました');
+          if (typeof session.onStatus === 'function') session.onStatus('error', 'stt_failed');
+        }
+      } finally {
+        if (activeSpeechSession === session) activeSpeechSession = null;
+        session.transcribing = false;
+        resetSpeechButtonUI(session);
+      }
+    };
+
+    try {
+      mr.start(250);
+      if (typeof session.onStatus === 'function') session.onStatus('started');
+    } catch (err) {
+      stopAllSpeechRecognition();
+      showToast(`録音を開始できませんでした: ${err?.message || 'unknown'}`);
+    }
+  }
+
   function startManagedSpeechRec(opts) {
     const { btn, lang = 'en-US', recordingText = '⏹', idleText = '🎤', stateSlot = null, onResult, onStatus } = opts || {};
-    if (!SpeechRecCtor) {
-      showToast('このブラウザは音声入力に対応していません');
-      return;
-    }
-    // Toggle off if the same mic button is tapped while active (double-tap / stop guard)
+
+    // Same mic button tapped while active: stop & transcribe (MediaRecorder) or stop (SpeechRecognition)
     if (activeSpeechSession && activeSpeechSession.btn === btn) {
-      stopAllSpeechRecognition();
+      if (activeSpeechSession.mode === 'mediarecorder') {
+        if (!activeSpeechSession.transcribing) finishActiveMediaRecording();
+      } else {
+        stopAllSpeechRecognition();
+      }
       return;
     }
-    // Clean up any other active recognition session first
+
+    // Cancel any other active session first
     if (activeSpeechSession) {
       stopAllSpeechRecognition();
     }
@@ -3962,23 +4252,54 @@
       stateSlot,
       onResult,
       onStatus,
+      mode: preferMediaRecorderStt ? 'mediarecorder' : 'speechrec',
       rec: null,
+      mediaRecorder: null,
+      mediaStream: null,
+      chunks: [],
+      timerId: null,
+      maxTimerId: null,
+      startedAt: 0,
       startTimer: null,
       manualStop: false,
+      transcribing: false,
       hasResult: false,
       retried: false
     };
     activeSpeechSession = session;
+
+    // Android Chrome / SpeechRecognition非対応環境では MediaRecorder -> Gemini文字起こしを直接使用
+    if (preferMediaRecorderStt) {
+      if (!canUseMediaRecorderStt()) {
+        activeSpeechSession = null;
+        showToast('このブラウザは音声入力に対応していません');
+        return;
+      }
+      if (btn) {
+        btn.classList.add('recording');
+        btn.textContent = '⏹ 0:00';
+      }
+      session.startTimer = setTimeout(() => {
+        session.startTimer = null;
+        if (activeSpeechSession !== session || session.manualStop) return;
+        startMediaRecorderSession(session);
+      }, wasTtsBusy ? 160 : 30);
+      return;
+    }
 
     if (btn) {
       btn.classList.add('recording');
       btn.textContent = recordingText;
     }
 
-    const setSlotRef = (val) => {
-      if (stateSlot === 'rp' && state.rp) state.rp.rec = val;
-      else if (stateSlot === 'instant' && state.instant) state.instant.rec = val;
-      else if (stateSlot === 'dict') state.dictRec = val;
+    const fallbackToMediaRecorder = () => {
+      if (!canUseMediaRecorderStt()) return false;
+      preferMediaRecorderStt = true;
+      session.rec = null;
+      setSpeechSlotRef(session.stateSlot, null);
+      showToast('🎤 録音→AI文字起こし方式に切り替えます');
+      startMediaRecorderSession(session);
+      return true;
     };
 
     const launchAttempt = (delayMs) => {
@@ -3986,13 +4307,14 @@
         session.startTimer = null;
         if (activeSpeechSession !== session || session.manualStop) return;
 
-        // Always create a brand-new SpeechRecognition instance (prevents Android Chrome reuse 'aborted')
         let rec;
         try {
           rec = new SpeechRecCtor();
         } catch {
-          stopAllSpeechRecognition();
-          showToast('音声認識の初期化に失敗しました');
+          if (!fallbackToMediaRecorder()) {
+            stopAllSpeechRecognition();
+            showToast('音声認識の初期化に失敗しました');
+          }
           return;
         }
         rec.lang = session.lang || 'en-US';
@@ -4000,7 +4322,7 @@
         rec.continuous = false;
         rec.maxAlternatives = 1;
         session.rec = rec;
-        setSlotRef(rec);
+        setSpeechSlotRef(session.stateSlot, rec);
 
         let retryingNow = false;
 
@@ -4019,15 +4341,20 @@
           if (code === 'aborted') {
             if (session.hasResult) return;
             if (!session.retried) {
-              // Auto-retry once after short delay to recover from Android Chrome audio-focus handoff
               session.retried = true;
               retryingNow = true;
               try { rec.onresult = null; rec.onerror = null; rec.onend = null; rec.abort(); } catch {}
               session.rec = null;
-              setSlotRef(null);
+              setSpeechSlotRef(session.stateSlot, null);
               launchAttempt(220);
               return;
             }
+          }
+          if ((code === 'aborted' || code === 'network' || code === 'service-not-allowed') && !session.hasResult) {
+            retryingNow = true;
+            try { rec.onresult = null; rec.onerror = null; rec.onend = null; rec.abort(); } catch {}
+            if (fallbackToMediaRecorder()) return;
+            retryingNow = false;
           }
           showToast(formatSpeechRecError(code));
           if (typeof session.onStatus === 'function') session.onStatus('error', code);
@@ -4038,7 +4365,7 @@
           if (activeSpeechSession === session) {
             activeSpeechSession = null;
             session.rec = null;
-            setSlotRef(null);
+            setSpeechSlotRef(session.stateSlot, null);
             resetSpeechButtonUI(session);
           }
         };
@@ -4046,14 +4373,14 @@
         try {
           rec.start();
           if (typeof session.onStatus === 'function') session.onStatus('started');
-        } catch (err) {
+        } catch {
           if (!session.retried) {
             session.retried = true;
             retryingNow = true;
             session.rec = null;
-            setSlotRef(null);
+            setSpeechSlotRef(session.stateSlot, null);
             launchAttempt(220);
-          } else {
+          } else if (!fallbackToMediaRecorder()) {
             stopAllSpeechRecognition();
             showToast(formatSpeechRecError('aborted'));
           }
@@ -4061,7 +4388,7 @@
       }, delayMs);
     };
 
-    // Wait briefly after stopping TTS so Android Chrome releases audio focus cleanly
+    // Wait briefly after stopping TTS so audio focus releases cleanly
     launchAttempt(wasTtsBusy ? 180 : 60);
   }
 
@@ -4295,15 +4622,19 @@ ${text}`;
     const temperature = typeof opts.temperature === 'number' ? opts.temperature : 0.3;
     const { controller, cleanup } = createManagedAbort(timeoutMs);
 
+    const userParts = [{ text: prompt }];
+    if (Array.isArray(opts.extraParts) && opts.extraParts.length > 0) {
+      userParts.push(...opts.extraParts);
+    }
     const reqBody = {
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      contents: [{ role: 'user', parts: userParts }],
       safetySettings: GEMINI_SAFETY_SETTINGS,
       generationConfig: {
         temperature,
         ...(expectJson ? { responseMimeType: 'application/json' } : {})
       }
     };
-    if (featureKey !== null) {
+    if (featureKey !== null && !opts.skipSystemInstruction) {
       reqBody.systemInstruction = { parts: [{ text: JA_ONLY_EXPLANATION_RULE }] };
     }
 
@@ -7894,7 +8225,9 @@ ${transcript}
             stateSlot: 'dict',
             onStatus: (st) => {
               if (st === 'started') {
-                $('dictStatusLine').textContent = `🎤 聞き取り中: 「${line.text.slice(0, 42)}...」を発声してください`;
+                $('dictStatusLine').textContent = `🎤 聞き取り中: 「${line.text.slice(0, 42)}...」を発声してください（終了時は ⏹ をタップ）`;
+              } else if (st === 'transcribing') {
+                $('dictStatusLine').textContent = '⏳ 音声を文字起こし中...';
               }
             },
             onResult: (spoken) => {
